@@ -49,10 +49,12 @@ internal static class LauncherUpdate
     // The public release link works even when an IP has exhausted its REST API quota.
     internal static async Task<Asset?> FindUpdateAsync(HttpClient http, Version current)
     {
+        // Avoid replaying an old /latest redirect immediately after a release.
+        var check = "?check=" + Guid.NewGuid().ToString("N");
         try
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(6));
-            using var request = new HttpRequestMessage(HttpMethod.Head, Releases + "latest");
+            using var request = new HttpRequestMessage(HttpMethod.Head, Releases + "latest" + check);
             using var response = await http.SendAsync(request, timeout.Token);
             const string prefix = Releases + "tag/";
             var location = response.Headers.Location?.OriginalString;
@@ -75,7 +77,7 @@ internal static class LauncherUpdate
         {
             // If GitHub changes the page format, require independent metadata from the API.
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            using var metadata = JsonDocument.Parse(await http.GetByteArrayAsync(Api, timeout.Token));
+            using var metadata = JsonDocument.Parse(await http.GetByteArrayAsync(Api + check, timeout.Token));
             return SelectAsset(metadata.RootElement, current);
         }
     }

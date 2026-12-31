@@ -5,6 +5,8 @@
 /src/Deadworks/obj/
 /tools/ClientVData/bin/
 /tools/ClientVData/obj/
+/tests/LauncherUpdate/bin/
+/tests/LauncherUpdate/obj/
 /.env
 /.env.*
 /data/
