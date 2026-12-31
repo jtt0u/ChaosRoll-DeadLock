@@ -1,0 +1,18 @@
+<root>
+    <scripts>
+        <include src="s2r://panorama/scripts/dw_addon.vjs_c" />
+        <include src="s2r://panorama/scripts/chaos_roll_training.vjs_c" />
+    </scripts>
+    <Panel hittest="false" hittestchildren="true">
+    <Panel id="Training" hittest="false" hittestchildren="true"
+           style="horizontal-align: center; vertical-align: bottom; margin-bottom: 200px; flow-children: down; padding: 10px 12px; background-color: #132120ed; border: 1px solid #63948a; visibility: collapse;">
+        <Label text="CHAOS ROLL" style="color: #c2e0d8; font-size: 15px; font-weight: bold; margin-bottom: 4px;" />
+        <Panel style="flow-children: right;" hittest="false" hittestchildren="true">
+            <Button id="Train1" style="background-color: #28584e; margin-right: 4px; padding: 6px 10px;"><Label id="Text1" style="color: white; font-size: 17px;" /></Button>
+            <Button id="Train2" style="background-color: #28584e; margin-right: 4px; padding: 6px 10px;"><Label id="Text2" style="color: white; font-size: 17px;" /></Button>
+            <Button id="Train3" style="background-color: #28584e; margin-right: 4px; padding: 6px 10px;"><Label id="Text3" style="color: white; font-size: 17px;" /></Button>
+            <Button id="Train4" style="background-color: #28584e; padding: 6px 10px;"><Label id="Text4" style="color: white; font-size: 17px;" /></Button>
+        </Panel>
+    </Panel>
+    </Panel>
+</root>

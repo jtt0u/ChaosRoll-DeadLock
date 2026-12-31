@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "gameBuild": "27334807",
+  "abilityResources": {
+    "ability_warden_crowd_control": [
+      "particles/abilities/warden/warden_flask_grenade_projectile.vpcf",
+      "particles/abilities/warden/warden_flask_grenade.vpcf",
+      "particles/abilities/warden/warden_crowd_control_debuff.vpcf"
+    ]
+  },
+  "pairs": [
+    {
+      "hero": "hero_priest",
+      "ability": "ability_warden_crowd_control",
+      "slot": 1,
+      "status": "UNTESTED",
+      "reason": "The probe verified casts, rebuild and respawn on a bot. The Chaos Roll panel trained Flask and purchased its first upgrade on client build 6913. Higher tiers, the HUD tooltip, item interactions and reconnect are pending."
+    },
+    {
+      "hero": "hero_warden",
+      "ability": "ability_ice_grenade",
+      "slot": 1,
+      "status": "UNTESTED",
+      "reason": "The bot recovery probe restored one remaining charge and the recharge timer after a rebuild. Casting and client checks are pending."
+    }
+  ],
+  "conflicts": []
+}

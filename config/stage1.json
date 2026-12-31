@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "gameBuild": "27334807",
+  "sdk": "0.1.154",
+  "expectedValuesHash": "e120db186b35aef7b667ab686ef1ced9b600072052116eb14ff2bc97c1a6115c",
+  "baseDigests": {
+    "heroes.vdata": "f3fb8c6c42bb14555e22f9bf268eb863324e2b825246c4c4213e6abb43865b90",
+    "abilities.vdata": "db66b1dd5b11b1a008c2123ade1281c5399348081b45595de82f9e86b8a165dd"
+  },
+  "fields": [
+    {
+      "id": "hero/hero_priest/EMaxHealth",
+      "scope": "hero/hero_priest",
+      "status": "VERIFIED",
+      "direction": "higher",
+      "kind": "integer",
+      "bounds": [1, 38750],
+      "source": "heroes.vdata",
+      "vdataPath": ["hero_priest", "m_mapStartingStats", "EMaxHealth"],
+      "definition": { "file": "FILE_HEROES", "entry": "hero_priest", "map": "fields", "key": "CitadelHeroData_t.m_mapStartingStats[EStatsType.EMaxHealth]" }
+    },
+    {
+      "id": "ability/ability_warden_crowd_control/Damage",
+      "scope": "ability/ability_warden_crowd_control",
+      "status": "EXPERIMENTAL",
+      "direction": "higher",
+      "kind": "float",
+      "bounds": [0.6, 3000],
+      "source": "abilities.vdata",
+      "vdataPath": ["ability_warden_crowd_control", "m_mapAbilityProperties", "Damage", "m_strValue"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "ability_warden_crowd_control", "map": "properties", "key": "Damage" }
+    },
+    {
+      "id": "ability/ability_warden_crowd_control/AbilityCooldown",
+      "scope": "ability/ability_warden_crowd_control",
+      "status": "EXPERIMENTAL",
+      "direction": "lower",
+      "kind": "float",
+      "bounds": [0.12, 600],
+      "source": "abilities.vdata",
+      "vdataPath": ["ability_warden_crowd_control", "m_mapAbilityProperties", "AbilityCooldown", "m_strValue"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "ability_warden_crowd_control", "map": "properties", "key": "AbilityCooldown" },
+      "upgrades": {
+        "offsets": [-7],
+        "bounds": [0.125, 600]
+      }
+    },
+    {
+      "id": "weapon/citadel_weapon_priest_set/m_flDamageFalloffStartRange",
+      "scope": "weapon/citadel_weapon_priest_set",
+      "status": "EXPERIMENTAL",
+      "direction": "higher",
+      "kind": "float",
+      "bounds": [7.08661, 35433.05],
+      "source": "abilities.vdata",
+      "vdataPath": ["citadel_weapon_priest_set", "m_mapWeaponInfos", "primary", "m_flDamageFalloffStartRange"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "citadel_weapon_priest_set", "map": "fields", "key": "CitadelAbilityVData.m_mapWeaponInfos[primary]/CCitadelWeaponInfo.m_flDamageFalloffStartRange" }
+    },
+    {
+      "id": "weapon/citadel_weapon_priest_set/m_flDamageFalloffEndRange",
+      "scope": "weapon/citadel_weapon_priest_set",
+      "status": "EXPERIMENTAL",
+      "direction": "higher",
+      "kind": "float",
+      "bounds": [18.50394, 92519.7],
+      "source": "abilities.vdata",
+      "vdataPath": ["citadel_weapon_priest_set", "m_mapWeaponInfos", "primary", "m_flDamageFalloffEndRange"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "citadel_weapon_priest_set", "map": "fields", "key": "CitadelAbilityVData.m_mapWeaponInfos[primary]/CCitadelWeaponInfo.m_flDamageFalloffEndRange" }
+    },
+    {
+      "id": "weapon/citadel_weapon_priest_set/m_flRange",
+      "scope": "weapon/citadel_weapon_priest_set",
+      "status": "EXPERIMENTAL",
+      "direction": "higher",
+      "kind": "float",
+      "bounds": [70, 350000],
+      "source": "abilities.vdata",
+      "vdataPath": ["citadel_weapon_priest_set", "m_mapWeaponInfos", "primary", "m_flRange"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "citadel_weapon_priest_set", "map": "fields", "key": "CitadelAbilityVData.m_mapWeaponInfos[primary]/CCitadelWeaponInfo.m_flRange" }
+    },
+    {
+      "id": "hero/hero_priest/EBaseHealthRegen",
+      "scope": "hero/hero_priest",
+      "status": "VERIFIED",
+      "direction": "higher",
+      "kind": "float",
+      "bounds": [0.02, 20],
+      "source": "heroes.vdata",
+      "vdataPath": ["hero_priest", "m_mapStartingStats", "EBaseHealthRegen"],
+      "definition": { "file": "FILE_HEROES", "entry": "hero_priest", "map": "fields", "key": "CitadelHeroData_t.m_mapStartingStats[EStatsType.EBaseHealthRegen]" }
+    },
+    {
+      "id": "ability/ability_warden_crowd_control/WeaponPowerDebuff",
+      "scope": "ability/ability_warden_crowd_control",
+      "direction": "higher",
+      "kind": "float",
+      "source": "abilities.vdata",
+      "status": "EXPERIMENTAL",
+      "sign": "negative",
+      "bounds": [0.3, 60],
+      "upgrades": {
+        "offsets": [-25],
+        "bounds": [0.3, 85]
+      },
+      "vdataPath": ["ability_warden_crowd_control", "m_mapAbilityProperties", "WeaponPowerDebuff", "m_strValue"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "ability_warden_crowd_control", "map": "properties", "key": "WeaponPowerDebuff" }
+    },
+    {
+      "id": "ability/ability_warden_crowd_control/DebuffDuration",
+      "scope": "ability/ability_warden_crowd_control",
+      "direction": "higher",
+      "kind": "float",
+      "source": "abilities.vdata",
+      "status": "EXPERIMENTAL",
+      "bounds": [0.07, 70],
+      "vdataPath": ["ability_warden_crowd_control", "m_mapAbilityProperties", "DebuffDuration", "m_strValue"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "ability_warden_crowd_control", "map": "properties", "key": "DebuffDuration" }
+    },
+    {
+      "id": "ability/ability_warden_crowd_control/AbilityCooldownBetweenCharge",
+      "scope": "ability/ability_warden_crowd_control",
+      "direction": "higher",
+      "kind": "float",
+      "source": "abilities.vdata",
+      "status": "EXCLUDED",
+      "bounds": [0.01, 50],
+      "sentinels": [-1, -2],
+      "exclusion": "service-charge-cooldown",
+      "vdataPath": ["ability_warden_crowd_control", "m_mapAbilityProperties", "AbilityCooldownBetweenCharge", "m_strValue"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "ability_warden_crowd_control", "map": "properties", "key": "AbilityCooldownBetweenCharge" }
+    },
+    {
+      "id": "ability/ability_warden_crowd_control/FireRateSlow",
+      "scope": "ability/ability_warden_crowd_control",
+      "direction": "higher",
+      "kind": "float",
+      "source": "abilities.vdata",
+      "status": "EXCLUDED",
+      "bounds": [0.01, 100],
+      "sentinels": [0],
+      "exclusion": "zero-until-upgrade",
+      "vdataPath": ["ability_warden_crowd_control", "m_mapAbilityProperties", "FireRateSlow", "m_strValue"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "ability_warden_crowd_control", "map": "properties", "key": "FireRateSlow" }
+    }
+  ],
+  "rules": {
+    "weakThreshold": 0.2,
+    "maxAttempts": 96,
+    "compensation": [
+      {
+        "weak": "ability/ability_warden_crowd_control/Damage",
+        "candidates": ["ability/ability_warden_crowd_control/AbilityCooldown"],
+        "basis": "product",
+        "metric": "preview: damage per base cooldown; excludes cast time and game scaling"
+      },
+      {
+        "weak": "ability/ability_warden_crowd_control/AbilityCooldown",
+        "candidates": ["ability/ability_warden_crowd_control/Damage"],
+        "basis": "product",
+        "metric": "preview: damage per base cooldown; excludes cast time and game scaling"
+      },
+      {
+        "weak": "hero/hero_priest/EMaxHealth",
+        "candidates": ["hero/hero_priest/EBaseHealthRegen"],
+        "basis": "weighted-sum",
+        "weights": { "weak": 0.8659217877094972, "candidate": 0.1340782122905028 },
+        "metric": "Priest: starting HP plus 60 seconds of base regeneration"
+      },
+      {
+        "weak": "hero/hero_priest/EBaseHealthRegen",
+        "candidates": ["hero/hero_priest/EMaxHealth"],
+        "basis": "weighted-sum",
+        "weights": { "weak": 0.1340782122905028, "candidate": 0.8659217877094972 },
+        "metric": "Priest: starting HP plus 60 seconds of base regeneration"
+      },
+      {
+        "weak": "ability/ability_warden_crowd_control/WeaponPowerDebuff",
+        "candidates": ["ability/ability_warden_crowd_control/DebuffDuration"],
+        "basis": "product",
+        "metric": "preview: magnitude-times-duration of weapon power suppression per application"
+      },
+      {
+        "weak": "ability/ability_warden_crowd_control/DebuffDuration",
+        "candidates": ["ability/ability_warden_crowd_control/WeaponPowerDebuff"],
+        "basis": "product",
+        "metric": "preview: magnitude-times-duration of weapon power suppression per application"
+      }
+    ],
+    "orderedGroups": [
+      {
+        "id": "weapon/citadel_weapon_priest_set/range",
+        "members": [
+          "weapon/citadel_weapon_priest_set/m_flDamageFalloffStartRange",
+          "weapon/citadel_weapon_priest_set/m_flDamageFalloffEndRange",
+          "weapon/citadel_weapon_priest_set/m_flRange"
+        ]
+      }
+    ]
+  }
+}

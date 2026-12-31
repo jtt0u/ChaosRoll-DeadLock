@@ -1,0 +1,22 @@
+{
+  "name": "deadlock-chaos-roll",
+  "version": "0.2.0-rc.2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "play": "node tools/play.ts",
+    "package:launcher": "node tools/package-launcher.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/ws": "8.18.2",
+    "typescript": "6.0.3"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}

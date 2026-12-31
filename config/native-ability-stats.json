@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "gameBuild": "27334807",
+  "sdk": "0.1.154",
+  "expectedValuesHash": "15cc58e4c6b40bb2c9a7242ecb463ea4fe3668e044b71b937af702f8a1b635ea",
+  "baseDigests": {
+    "heroes.vdata": "f3fb8c6c42bb14555e22f9bf268eb863324e2b825246c4c4213e6abb43865b90",
+    "abilities.vdata": "db66b1dd5b11b1a008c2123ade1281c5399348081b45595de82f9e86b8a165dd"
+  },
+  "fields": [
+    {
+      "id": "ability/ability_ice_grenade/Damage",
+      "scope": "ability/ability_ice_grenade",
+      "status": "EXPERIMENTAL", "direction": "higher", "kind": "float", "bounds": [0.6, 3000],
+      "source": "abilities.vdata",
+      "vdataPath": ["ability_ice_grenade", "m_mapAbilityProperties", "Damage", "m_strValue"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "ability_ice_grenade", "map": "properties", "key": "Damage" }
+    },
+    {
+      "id": "ability/ability_ice_grenade/AbilityCooldown",
+      "scope": "ability/ability_ice_grenade",
+      "status": "EXPERIMENTAL", "direction": "lower", "kind": "float", "bounds": [0.3, 1500],
+      "upgrades": { "offsets": [-10], "bounds": [0.125, 1500] },
+      "source": "abilities.vdata",
+      "vdataPath": ["ability_ice_grenade", "m_mapAbilityProperties", "AbilityCooldown", "m_strValue"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "ability_ice_grenade", "map": "properties", "key": "AbilityCooldown" }
+    },
+    {
+      "id": "ability/ability_ice_grenade/SlowPercent",
+      "scope": "ability/ability_ice_grenade",
+      "status": "EXPERIMENTAL", "direction": "higher", "kind": "float", "bounds": [0.32, 90],
+      "source": "abilities.vdata",
+      "vdataPath": ["ability_ice_grenade", "m_mapAbilityProperties", "SlowPercent", "m_strValue"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "ability_ice_grenade", "map": "properties", "key": "SlowPercent" }
+    },
+    {
+      "id": "ability/ability_ice_grenade/SlowDuration",
+      "scope": "ability/ability_ice_grenade",
+      "status": "EXPERIMENTAL", "direction": "higher", "kind": "float", "bounds": [0.04, 40],
+      "source": "abilities.vdata",
+      "vdataPath": ["ability_ice_grenade", "m_mapAbilityProperties", "SlowDuration", "m_strValue"],
+      "definition": { "file": "FILE_ABILITIES", "entry": "ability_ice_grenade", "map": "properties", "key": "SlowDuration" }
+    }
+  ],
+  "rules": {
+    "weakThreshold": 0.2,
+    "maxAttempts": 96,
+    "compensation": [
+      {
+        "weak": "ability/ability_ice_grenade/Damage", "candidates": ["ability/ability_ice_grenade/AbilityCooldown"],
+        "basis": "product", "metric": "Ice Grenade: damage per recharge cycle"
+      },
+      {
+        "weak": "ability/ability_ice_grenade/AbilityCooldown", "candidates": ["ability/ability_ice_grenade/Damage"],
+        "basis": "product", "metric": "Ice Grenade: damage per recharge cycle"
+      },
+      {
+        "weak": "ability/ability_ice_grenade/SlowPercent", "candidates": ["ability/ability_ice_grenade/SlowDuration"],
+        "basis": "product", "metric": "Ice Grenade: slow intensity times duration"
+      },
+      {
+        "weak": "ability/ability_ice_grenade/SlowDuration", "candidates": ["ability/ability_ice_grenade/SlowPercent"],
+        "basis": "product", "metric": "Ice Grenade: slow intensity times duration"
+      }
+    ]
+  }
+}

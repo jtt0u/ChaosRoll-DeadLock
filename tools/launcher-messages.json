@@ -1,0 +1,1148 @@
+{
+  "languages": {
+    "en": "English",
+    "ru": "Русский",
+    "es": "Español",
+    "pt-BR": "Português (Brasil)",
+    "de": "Deutsch",
+    "zh-CN": "简体中文"
+  },
+  "messages": {
+    "relayUrl": {
+      "en": "Relay URL",
+      "ru": "Адрес реле",
+      "es": "URL del relé",
+      "pt-BR": "URL do relay",
+      "de": "Relay-URL",
+      "zh-CN": "中继服务器地址"
+    },
+    "relayUrlRequired": {
+      "en": "Specify --relay-url.",
+      "ru": "Укажите --relay-url.",
+      "es": "Indica --relay-url.",
+      "pt-BR": "Informe --relay-url.",
+      "de": "Gib --relay-url an.",
+      "zh-CN": "请指定 --relay-url。"
+    },
+    "matchCodeInvalid": {
+      "en": "Enter a four-digit match code.",
+      "ru": "Код должен состоять из четырёх цифр.",
+      "es": "Introduce un código de cuatro dígitos.",
+      "pt-BR": "Digite um código de quatro dígitos.",
+      "de": "Gib einen vierstelligen Spielcode ein.",
+      "zh-CN": "请输入四位房间代码。"
+    },
+    "findingMatch": {
+      "en": "Looking for the match",
+      "ru": "Поиск матча",
+      "es": "Buscando partida",
+      "pt-BR": "Procurando partida",
+      "de": "Spiel wird gesucht",
+      "zh-CN": "正在查找房间"
+    },
+    "relayUnreachable": {
+      "en": "Could not reach the relay. Check your connection and try again.",
+      "ru": "Нет связи с реле. Проверьте подключение и повторите попытку.",
+      "es": "No se pudo contactar con el relé. Comprueba tu conexión e inténtalo de nuevo.",
+      "pt-BR": "Não foi possível acessar o relay. Confira a conexão e tente novamente.",
+      "de": "Relay nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+      "zh-CN": "无法连接到中继服务器。请检查网络连接后重试。"
+    },
+    "relayMatchMissing": {
+      "en": "Match not found. Check the code with the host.",
+      "ru": "Матч не найден. Проверьте код у организатора.",
+      "es": "No se encontró la partida. Pide al anfitrión que confirme el código.",
+      "pt-BR": "Partida não encontrada. Confirme o código com o anfitrião.",
+      "de": "Spiel nicht gefunden. Prüfe den Code beim Host.",
+      "zh-CN": "未找到房间。请向房主确认代码。"
+    },
+    "tooManyAttempts": {
+      "en": "Too many attempts. Try again in a minute.",
+      "ru": "Слишком много попыток. Повторите через минуту.",
+      "es": "Demasiados intentos. Prueba de nuevo en un minuto.",
+      "pt-BR": "Muitas tentativas. Tente novamente em um minuto.",
+      "de": "Zu viele Versuche. Versuche es in einer Minute erneut.",
+      "zh-CN": "尝试次数过多。请在一分钟后重试。"
+    },
+    "relayError": {
+      "en": "Relay error",
+      "ru": "Ошибка реле",
+      "es": "Error del relé",
+      "pt-BR": "Erro do relay",
+      "de": "Relay-Fehler",
+      "zh-CN": "中继服务器错误"
+    },
+    "relayInvalidResponse": {
+      "en": "Invalid relay response.",
+      "ru": "Некорректный ответ реле.",
+      "es": "La respuesta del relé no es válida.",
+      "pt-BR": "Resposta inválida do relay.",
+      "de": "Ungültige Antwort vom Relay.",
+      "zh-CN": "中继服务器返回了无效响应。"
+    },
+    "lanCodeMissing": {
+      "en": "No match found for this LAN code",
+      "ru": "Матч по LAN-коду не найден",
+      "es": "No se encontró ninguna partida con este código LAN",
+      "pt-BR": "Nenhuma partida encontrada com este código LAN",
+      "de": "Kein Spiel zu diesem LAN-Code gefunden",
+      "zh-CN": "未找到使用此局域网代码的房间"
+    },
+    "back": {
+      "en": "Back",
+      "ru": "Назад",
+      "es": "Atrás",
+      "pt-BR": "Voltar",
+      "de": "Zurück",
+      "zh-CN": "返回"
+    },
+    "enterLanCode": {
+      "en": "Enter a LAN code",
+      "ru": "Ввести LAN-код",
+      "es": "Introducir un código LAN",
+      "pt-BR": "Digitar um código LAN",
+      "de": "LAN-Code eingeben",
+      "zh-CN": "输入局域网代码"
+    },
+    "hostVersion": {
+      "en": "The host is running Deadlock {value}.",
+      "ru": "Хост запустил Deadlock {value}.",
+      "es": "El anfitrión ejecuta Deadlock {value}.",
+      "pt-BR": "O anfitrião está usando o Deadlock {value}.",
+      "de": "Der Host verwendet Deadlock {value}.",
+      "zh-CN": "房主正在运行 Deadlock {value}。"
+    },
+    "matchFound": {
+      "en": "Match found",
+      "ru": "Матч найден",
+      "es": "Partida encontrada",
+      "pt-BR": "Partida encontrada",
+      "de": "Spiel gefunden",
+      "zh-CN": "已找到房间"
+    },
+    "findingLanCode": {
+      "en": "Looking up the LAN code",
+      "ru": "Поиск матча по LAN-коду",
+      "es": "Buscando partida por código LAN",
+      "pt-BR": "Buscando partida pelo código LAN",
+      "de": "Spiel wird per LAN-Code gesucht",
+      "zh-CN": "正在按局域网代码查找房间"
+    },
+    "chooseHostAddress": {
+      "en": "Choose the host address",
+      "ru": "Выберите адрес организатора",
+      "es": "Elige la dirección del anfitrión",
+      "pt-BR": "Escolha o endereço do anfitrião",
+      "de": "Wähle die Adresse des Hosts",
+      "zh-CN": "选择房主地址"
+    },
+    "lanGamesMissing": {
+      "en": "No matches found on the local network",
+      "ru": "В локальной сети матчи не найдены",
+      "es": "No se encontraron partidas en la red local",
+      "pt-BR": "Nenhuma partida encontrada na rede local",
+      "de": "Keine Spiele im lokalen Netz gefunden",
+      "zh-CN": "局域网内未找到房间"
+    },
+    "findingLanGames": {
+      "en": "Searching for LAN games",
+      "ru": "Поиск игр в локальной сети",
+      "es": "Buscando partidas en la red local",
+      "pt-BR": "Buscando partidas na rede local",
+      "de": "Spiele im lokalen Netz werden gesucht",
+      "zh-CN": "正在搜索局域网房间"
+    },
+    "lanGames": {
+      "en": "LAN games",
+      "ru": "Матчи в локальной сети",
+      "es": "Partidas en la red local",
+      "pt-BR": "Partidas na rede local",
+      "de": "LAN-Spiele",
+      "zh-CN": "局域网房间"
+    },
+    "requestingMatch": {
+      "en": "Requesting the match connection",
+      "ru": "Запрос адреса матча",
+      "es": "Solicitando los datos de conexión",
+      "pt-BR": "Solicitando os dados de conexão",
+      "de": "Verbindungsdaten werden angefragt",
+      "zh-CN": "正在获取房间连接信息"
+    },
+    "lanGameUnresponsive": {
+      "en": "The selected LAN game is no longer responding",
+      "ru": "Выбранный LAN-матч больше не отвечает",
+      "es": "La partida LAN seleccionada ya no responde",
+      "pt-BR": "A partida LAN selecionada não responde mais",
+      "de": "Das ausgewählte LAN-Spiel antwortet nicht mehr",
+      "zh-CN": "所选局域网房间已停止响应"
+    },
+    "skipCodeForIp": {
+      "en": "  Leave the field blank and press Enter to use an IP address.",
+      "ru": "  Оставьте поле пустым и нажмите Enter, чтобы указать IP.",
+      "es": "  Deja el campo en blanco y pulsa Enter para indicar la IP.",
+      "pt-BR": "  Deixe o campo em branco e pressione Enter para informar o IP.",
+      "de": "  Lass das Feld frei und drücke Enter, um die IP-Adresse einzugeben.",
+      "zh-CN": "  留空并按 Enter，改用 IP 地址连接。"
+    },
+    "codeFromHost": {
+      "en": "LAN code from the host",
+      "ru": "LAN-код от организатора",
+      "es": "Código LAN del anfitrión",
+      "pt-BR": "Código LAN do anfitrião",
+      "de": "LAN-Code des Hosts",
+      "zh-CN": "房主提供的局域网代码"
+    },
+    "lanCodeFourDigits": {
+      "en": "Enter all four digits of the LAN code",
+      "ru": "Введите все четыре цифры LAN-кода",
+      "es": "Introduce los cuatro dígitos del código LAN",
+      "pt-BR": "Digite os quatro dígitos do código LAN",
+      "de": "Gib alle vier Ziffern des LAN-Codes ein",
+      "zh-CN": "请输入完整的四位局域网代码"
+    },
+    "skipIpForF7": {
+      "en": "  Leave the field blank and press Enter to paste the F7 command.",
+      "ru": "  Оставьте поле пустым и нажмите Enter, чтобы вставить команду F7.",
+      "es": "  Deja el campo en blanco y pulsa Enter para pegar el comando de F7.",
+      "pt-BR": "  Deixe o campo em branco e pressione Enter para colar o comando do F7.",
+      "de": "  Lass das Feld frei und drücke Enter, um den F7-Befehl einzufügen.",
+      "zh-CN": "  留空并按 Enter，改用 F7 连接命令。"
+    },
+    "hostIpv4": {
+      "en": "Host IPv4",
+      "ru": "IPv4 хоста",
+      "es": "IPv4 del anfitrión",
+      "pt-BR": "IPv4 do anfitrião",
+      "de": "IPv4 des Hosts",
+      "zh-CN": "房主的 IPv4 地址"
+    },
+    "localIpv4Required": {
+      "en": "Enter a local network or Radmin VPN IPv4 address",
+      "ru": "Укажите IPv4 локальной сети или Radmin VPN",
+      "es": "Introduce una IPv4 de la red local o de Radmin VPN",
+      "pt-BR": "Informe um IPv4 da rede local ou do Radmin VPN",
+      "de": "Gib eine IPv4-Adresse aus dem lokalen Netz oder Radmin VPN ein",
+      "zh-CN": "请输入局域网或 Radmin VPN 的 IPv4 地址"
+    },
+    "findingHostIp": {
+      "en": "Looking up the host IP",
+      "ru": "Поиск матча по IP",
+      "es": "Buscando al anfitrión por IP",
+      "pt-BR": "Buscando o anfitrião pelo IP",
+      "de": "Host wird per IP-Adresse gesucht",
+      "zh-CN": "正在按 IP 地址查找房主"
+    },
+    "hostIpUnresponsive": {
+      "en": "The host at this IP is not responding",
+      "ru": "Хост по этому IP не отвечает",
+      "es": "El anfitrión no responde en esta IP",
+      "pt-BR": "O anfitrião não responde neste IP",
+      "de": "Der Host antwortet unter dieser IP-Adresse nicht",
+      "zh-CN": "该 IP 地址的房主没有响应"
+    },
+    "manualLanConnection": {
+      "en": "Manual LAN connection",
+      "ru": "Ручное подключение по LAN",
+      "es": "Conexión LAN manual",
+      "pt-BR": "Conexão LAN manual",
+      "de": "Manuelle LAN-Verbindung",
+      "zh-CN": "手动连接局域网房间"
+    },
+    "f7Command": {
+      "en": "F7 command",
+      "ru": "Команда F7",
+      "es": "Comando de F7",
+      "pt-BR": "Comando do F7",
+      "de": "F7-Befehl",
+      "zh-CN": "F7 连接命令"
+    },
+    "f7FullCommandRequired": {
+      "en": "Paste the full connection command from the host.",
+      "ru": "Нужна полная команда подключения от организатора.",
+      "es": "Pega el comando de conexión completo del anfitrión.",
+      "pt-BR": "Cole o comando de conexão completo fornecido pelo anfitrião.",
+      "de": "Füge den vollständigen Verbindungsbefehl des Hosts ein.",
+      "zh-CN": "请粘贴房主提供的完整连接命令。"
+    },
+    "startingDeadworks": {
+      "en": "Checking files and starting Deadworks",
+      "ru": "Проверка файлов и запуск Deadworks",
+      "es": "Comprobando archivos e iniciando Deadworks",
+      "pt-BR": "Verificando arquivos e iniciando o Deadworks",
+      "de": "Dateien werden geprüft und Deadworks wird gestartet",
+      "zh-CN": "正在检查文件并启动 Deadworks"
+    },
+    "matchCode": {
+      "en": "Match code",
+      "ru": "Код матча",
+      "es": "Código de la partida",
+      "pt-BR": "Código da partida",
+      "de": "Spielcode",
+      "zh-CN": "房间代码"
+    },
+    "gettingMatchCode": {
+      "en": "Getting the match code",
+      "ru": "Получение кода матча",
+      "es": "Obteniendo el código de la partida",
+      "pt-BR": "Obtendo o código da partida",
+      "de": "Spielcode wird abgerufen",
+      "zh-CN": "正在获取房间代码"
+    },
+    "preparingLanDiscovery": {
+      "en": "Preparing LAN discovery",
+      "ru": "Подготовка поиска по LAN",
+      "es": "Preparando la búsqueda LAN",
+      "pt-BR": "Preparando a busca na rede local",
+      "de": "LAN-Suche wird vorbereitet",
+      "zh-CN": "正在准备局域网搜索"
+    },
+    "lanDiscoveryUnavailable": {
+      "en": "LAN discovery and code unavailable. Check UDP {value} or join via F7.",
+      "ru": "Поиск и LAN-код недоступны. Проверьте UDP {value} или подключитесь через F7.",
+      "es": "La búsqueda LAN y el código no están disponibles. Comprueba el puerto UDP {value} o únete con F7.",
+      "pt-BR": "A busca LAN e o código não estão disponíveis. Confira a porta UDP {value} ou entre pelo F7.",
+      "de": "LAN-Suche und LAN-Code sind nicht verfügbar. Prüfe UDP-Port {value} oder tritt über F7 bei.",
+      "zh-CN": "局域网搜索和代码不可用。请检查 UDP 端口 {value}，或通过 F7 加入。"
+    },
+    "serverExited": {
+      "en": "Server exited (code {value}).",
+      "ru": "Сервер завершился (код {value}).",
+      "es": "El servidor se cerró (código {value}).",
+      "pt-BR": "O servidor foi encerrado (código {value}).",
+      "de": "Server wurde beendet (Code {value}).",
+      "zh-CN": "服务器已退出（退出代码 {value}）。"
+    },
+    "serverStopped": {
+      "en": "Server stopped.",
+      "ru": "Сервер остановлен.",
+      "es": "Servidor detenido.",
+      "pt-BR": "Servidor interrompido.",
+      "de": "Server wurde gestoppt.",
+      "zh-CN": "服务器已停止。"
+    },
+    "deadworksAlreadyRunning": {
+      "en": "Deadworks is already running",
+      "ru": "Deadworks уже запущен",
+      "es": "Deadworks ya está en ejecución",
+      "pt-BR": "O Deadworks já está em execução",
+      "de": "Deadworks läuft bereits",
+      "zh-CN": "Deadworks 已在运行"
+    },
+    "deadworksStopFailed": {
+      "en": "Could not end the selected Deadworks process.",
+      "ru": "Не удалось завершить выбранный процесс Deadworks.",
+      "es": "No se pudo cerrar el proceso de Deadworks seleccionado.",
+      "pt-BR": "Não foi possível encerrar o processo selecionado do Deadworks.",
+      "de": "Der ausgewählte Deadworks-Prozess konnte nicht beendet werden.",
+      "zh-CN": "无法结束所选的 Deadworks 进程。"
+    },
+    "supportedServerBuild": {
+      "en": "This package supports Deadlock server build 6965.",
+      "ru": "В этой сборке доступен сервер Deadlock 6965.",
+      "es": "Este paquete admite la versión 6965 del servidor de Deadlock.",
+      "pt-BR": "Este pacote é compatível com a versão 6965 do servidor do Deadlock.",
+      "de": "Dieses Paket unterstützt Deadlock-Serverversion 6965.",
+      "zh-CN": "此安装包支持 Deadlock 服务器版本 6965。"
+    },
+    "playerNetwork": {
+      "en": "Network for player connections",
+      "ru": "Сеть для подключения игроков",
+      "es": "Red para las conexiones de los jugadores",
+      "pt-BR": "Rede para a conexão dos jogadores",
+      "de": "Netzwerk für Spielerverbindungen",
+      "zh-CN": "选择玩家连接所用的网络"
+    },
+    "playerCountPrompt": {
+      "en": "How many players will play?",
+      "ru": "Сколько игроков будут играть?",
+      "es": "¿Cuántas personas jugarán?",
+      "pt-BR": "Quantas pessoas vão jogar?",
+      "de": "Wie viele Personen spielen mit?",
+      "zh-CN": "有多少人参加游戏？"
+    },
+    "rulesPrompt": {
+      "en": "Play with team balance or leave it all to chance?",
+      "ru": "Сыграем с балансом или доверимся полному рандому?",
+      "es": "¿Equilibramos los equipos o lo dejamos todo al azar?",
+      "pt-BR": "Vamos equilibrar as equipes ou deixar tudo ao acaso?",
+      "de": "Mit Teambalance spielen oder alles dem Zufall überlassen?",
+      "zh-CN": "想平衡两队的属性，还是完全随机？"
+    },
+    "randomRules": {
+      "en": "Stats are randomized without balancing team totals.",
+      "ru": "Характеристики выпадают случайно, без выравнивания команд.",
+      "es": "Los atributos se sortean sin equilibrar los totales por equipo.",
+      "pt-BR": "Os atributos são sorteados sem equilibrar os totais das equipes.",
+      "de": "Zufällige Werte ohne Ausgleich zwischen den Teams.",
+      "zh-CN": "属性完全随机，不平衡两队的总点数。"
+    },
+    "balancedRules": {
+      "en": "Teams of equal size get equal bonus and penalty totals.",
+      "ru": "Команды одного размера получают поровну очков усилений и ослаблений.",
+      "es": "Los equipos del mismo tamaño reciben los mismos totales de mejoras y penalizaciones.",
+      "pt-BR": "Equipes do mesmo tamanho recebem os mesmos totais de bônus e penalidades.",
+      "de": "Gleich große Teams erhalten insgesamt gleich viele Bonus- und Maluspunkte.",
+      "zh-CN": "人数相同的队伍获得相同的强化总点数和削弱总点数。"
+    },
+    "playerCountInvalid": {
+      "en": "Specify 1 to 12 players.",
+      "ru": "Укажите от 1 до 12 игроков.",
+      "es": "Indica entre 1 y 12 jugadores.",
+      "pt-BR": "Informe de 1 a 12 jogadores.",
+      "de": "Gib 1 bis 12 Spieler an.",
+      "zh-CN": "请输入 1 至 12 之间的玩家人数。"
+    },
+    "portInvalid": {
+      "en": "Specify a UDP port from 1024 to 65535.",
+      "ru": "Укажите UDP-порт от 1024 до 65535.",
+      "es": "Indica un puerto UDP entre 1024 y 65535.",
+      "pt-BR": "Informe uma porta UDP de 1024 a 65535.",
+      "de": "Gib einen UDP-Port zwischen 1024 und 65535 an.",
+      "zh-CN": "请输入 1024 至 65535 之间的 UDP 端口。"
+    },
+    "setupFlagRequired": {
+      "en": "Add --setup to prepare the server.",
+      "ru": "Для подготовки добавьте --setup.",
+      "es": "Añade --setup para preparar el servidor.",
+      "pt-BR": "Adicione --setup para preparar o servidor.",
+      "de": "Füge --setup hinzu, um den Server vorzubereiten.",
+      "zh-CN": "请添加 --setup 以准备服务器。"
+    },
+    "serverSetup": {
+      "en": "Server setup",
+      "ru": "Подготовка сервера",
+      "es": "Configuración del servidor",
+      "pt-BR": "Configuração do servidor",
+      "de": "Servereinrichtung",
+      "zh-CN": "设置服务器"
+    },
+    "continue": {
+      "en": "Continue",
+      "ru": "Продолжить",
+      "es": "Continuar",
+      "pt-BR": "Continuar",
+      "de": "Weiter",
+      "zh-CN": "继续"
+    },
+    "players": {
+      "en": "Players",
+      "ru": "Игроков",
+      "es": "Jugadores",
+      "pt-BR": "Jogadores",
+      "de": "Spieler",
+      "zh-CN": "玩家人数"
+    },
+    "preparingMatch": {
+      "en": "Preparing the match",
+      "ru": "Подготовка матча",
+      "es": "Preparando la partida",
+      "pt-BR": "Preparando a partida",
+      "de": "Spiel wird vorbereitet",
+      "zh-CN": "正在准备对局"
+    },
+    "bindHostOnly": {
+      "en": "--bind is only available to hosts.",
+      "ru": "--bind доступен только организатору.",
+      "es": "--bind solo está disponible para anfitriones.",
+      "pt-BR": "--bind está disponível apenas para anfitriões.",
+      "de": "--bind ist nur für Hosts verfügbar.",
+      "zh-CN": "只有房主可以使用 --bind。"
+    },
+    "error": {
+      "en": "Error",
+      "ru": "Ошибка",
+      "es": "Error",
+      "pt-BR": "Erro",
+      "de": "Fehler",
+      "zh-CN": "错误"
+    },
+    "debugLog": {
+      "en": "Debug log",
+      "ru": "Журнал",
+      "es": "Registro de depuración",
+      "pt-BR": "Log de depuração",
+      "de": "Debug-Protokoll",
+      "zh-CN": "调试日志"
+    },
+    "menu": {
+      "en": "Menu",
+      "ru": "Меню",
+      "es": "Menú",
+      "pt-BR": "Menu",
+      "de": "Menü",
+      "zh-CN": "菜单"
+    },
+    "setupHelp": {
+      "en": "Prepare server build 6965 on first launch",
+      "ru": "Подготовить сервер 6965 при первом запуске",
+      "es": "Preparar el servidor 6965 en el primer inicio",
+      "pt-BR": "Preparar o servidor 6965 na primeira execução",
+      "de": "Serverversion 6965 beim ersten Start vorbereiten",
+      "zh-CN": "首次启动时准备 6965 版服务器"
+    },
+    "steamLibrary": {
+      "en": "Steam library",
+      "ru": "Библиотека Steam",
+      "es": "Biblioteca de Steam",
+      "pt-BR": "Biblioteca do Steam",
+      "de": "Steam-Bibliothek",
+      "zh-CN": "Steam 库"
+    },
+    "preparedServerDirectory": {
+      "en": "Prepared server directory",
+      "ru": "Готовая копия сервера",
+      "es": "Carpeta del servidor preparado",
+      "pt-BR": "Pasta do servidor preparado",
+      "de": "Verzeichnis des vorbereiteten Servers",
+      "zh-CN": "已准备好的服务器目录"
+    },
+    "udpPort": {
+      "en": "UDP port",
+      "ru": "UDP-порт",
+      "es": "Puerto UDP",
+      "pt-BR": "Porta UDP",
+      "de": "UDP-Port",
+      "zh-CN": "UDP 端口"
+    },
+    "playerCountHelp": {
+      "en": "Number of players from 1 to 12",
+      "ru": "Число игроков от 1 до 12",
+      "es": "Número de jugadores entre 1 y 12",
+      "pt-BR": "Número de jogadores de 1 a 12",
+      "de": "Anzahl der Spieler von 1 bis 12",
+      "zh-CN": "玩家人数为 1 至 12"
+    },
+    "joinCodeHelp": {
+      "en": "Join with a four-digit code",
+      "ru": "Войти по четырёхзначному коду",
+      "es": "Unirse con un código de cuatro dígitos",
+      "pt-BR": "Entrar com um código de quatro dígitos",
+      "de": "Mit vierstelligem Code beitreten",
+      "zh-CN": "使用四位代码加入"
+    },
+    "sourceHelp": {
+      "en": "From source, use node tools/play.ts with the same arguments.",
+      "ru": "Из исходников используйте node tools/play.ts с теми же параметрами.",
+      "es": "Si ejecutas desde el código fuente, usa node tools/play.ts con los mismos argumentos.",
+      "pt-BR": "Ao executar pelo código-fonte, use node tools/play.ts com os mesmos argumentos.",
+      "de": "Beim Start aus dem Quellcode kannst du node tools/play.ts mit denselben Argumenten verwenden.",
+      "zh-CN": "若从源代码运行，请使用 node tools/play.ts，并传入相同的参数。"
+    },
+    "modeRequired": {
+      "en": "Specify --mode local, lan, host, join, or join-lan.",
+      "ru": "Укажите --mode local, lan, host, join или join-lan.",
+      "es": "Indica --mode local, lan, host, join o join-lan.",
+      "pt-BR": "Informe --mode local, lan, host, join ou join-lan.",
+      "de": "Gib --mode local, lan, host, join oder join-lan an.",
+      "zh-CN": "请指定 --mode local、lan、host、join 或 join-lan。"
+    },
+    "closeLauncher": {
+      "en": "close the launcher",
+      "ru": "закрыть лаунчер",
+      "es": "cerrar el lanzador",
+      "pt-BR": "fechar o launcher",
+      "de": "Launcher schließen",
+      "zh-CN": "关闭启动器"
+    },
+    "join": {
+      "en": "Join",
+      "ru": "Присоединиться",
+      "es": "Unirse",
+      "pt-BR": "Entrar",
+      "de": "Beitreten",
+      "zh-CN": "加入房间"
+    },
+    "host": {
+      "en": "Host match",
+      "ru": "Создать матч",
+      "es": "Crear partida",
+      "pt-BR": "Criar partida",
+      "de": "Spiel erstellen",
+      "zh-CN": "创建房间"
+    },
+    "settings": {
+      "en": "Settings",
+      "ru": "Настройки",
+      "es": "Ajustes",
+      "pt-BR": "Configurações",
+      "de": "Einstellungen",
+      "zh-CN": "设置"
+    },
+    "exit": {
+      "en": "Exit",
+      "ru": "Выход",
+      "es": "Salir",
+      "pt-BR": "Sair",
+      "de": "Beenden",
+      "zh-CN": "退出"
+    },
+    "chooseAction": {
+      "en": "Choose an action",
+      "ru": "Выберите действие",
+      "es": "Elige una acción",
+      "pt-BR": "Escolha uma ação",
+      "de": "Wähle eine Aktion",
+      "zh-CN": "请选择操作"
+    },
+    "commandCopied": {
+      "en": "Command copied",
+      "ru": "Команда скопирована",
+      "es": "Comando copiado",
+      "pt-BR": "Comando copiado",
+      "de": "Befehl kopiert",
+      "zh-CN": "已复制命令"
+    },
+    "copyCommandManually": {
+      "en": "Copy the command manually",
+      "ru": "Скопируйте команду вручную",
+      "es": "Copia el comando manualmente",
+      "pt-BR": "Copie o comando manualmente",
+      "de": "Kopiere den Befehl manuell",
+      "zh-CN": "请手动复制命令"
+    },
+    "startGameHint": {
+      "en": "  Press \"G\" to start Deadlock :)",
+      "ru": "  Нажмите «G», чтобы запустить Deadlock :)",
+      "es": "  Pulsa G para iniciar Deadlock :)",
+      "pt-BR": "  Pressione G para iniciar o Deadlock :)",
+      "de": "  Drücke G, um Deadlock zu starten :)",
+      "zh-CN": "  按 G 启动 Deadlock :)"
+    },
+    "showAndCopyCommand": {
+      "en": "  C  show and copy the connection command",
+      "ru": "  C  показать и скопировать команду",
+      "es": "  C  mostrar y copiar el comando de conexión",
+      "pt-BR": "  C  mostrar e copiar o comando de conexão",
+      "de": "  C  Verbindungsbefehl anzeigen und kopieren",
+      "zh-CN": "  C  显示并复制连接命令"
+    },
+    "showCommand": {
+      "en": "  C  show the connection command",
+      "ru": "  C  показать команду подключения",
+      "es": "  C  mostrar el comando de conexión",
+      "pt-BR": "  C  mostrar o comando de conexão",
+      "de": "  C  Verbindungsbefehl anzeigen",
+      "zh-CN": "  C  显示连接命令"
+    },
+    "stopServer": {
+      "en": "stop the server",
+      "ru": "остановить сервер",
+      "es": "detener el servidor",
+      "pt-BR": "parar o servidor",
+      "de": "Server stoppen",
+      "zh-CN": "停止服务器"
+    },
+    "startingDeadlock": {
+      "en": "  Starting Deadlock...",
+      "ru": "  Запуск Deadlock...",
+      "es": "  Iniciando Deadlock...",
+      "pt-BR": "  Iniciando o Deadlock...",
+      "de": "  Deadlock wird gestartet...",
+      "zh-CN": "  正在启动 Deadlock…"
+    },
+    "returnToMenu": {
+      "en": "return to the menu",
+      "ru": "вернуться в меню",
+      "es": "volver al menú",
+      "pt-BR": "voltar ao menu",
+      "de": "zurück zum Menü",
+      "zh-CN": "返回菜单"
+    },
+    "confirmStop": {
+      "en": "End it? y/n",
+      "ru": "Завершить процесс? y/n",
+      "es": "¿Cerrar el proceso? y/n",
+      "pt-BR": "Encerrar o processo? y/n",
+      "de": "Prozess beenden? y/n",
+      "zh-CN": "结束此进程？（y/n）"
+    },
+    "language": {
+      "en": "Language",
+      "ru": "Язык",
+      "es": "Idioma",
+      "pt-BR": "Idioma",
+      "de": "Sprache",
+      "zh-CN": "语言"
+    },
+    "technicalInfo": {
+      "en": "Technical information",
+      "ru": "Техническая информация",
+      "es": "Información técnica",
+      "pt-BR": "Informações técnicas",
+      "de": "Technische Informationen",
+      "zh-CN": "技术信息"
+    },
+    "debugAndLogs": {
+      "en": "Diagnostics",
+      "ru": "Диагностика",
+      "es": "Diagnóstico",
+      "pt-BR": "Diagnóstico",
+      "de": "Diagnose",
+      "zh-CN": "诊断"
+    },
+    "matchCapture": {
+      "en": "Record test matches",
+      "ru": "Запись тестовых матчей",
+      "es": "Registrar partidas de prueba",
+      "pt-BR": "Registrar partidas de teste",
+      "de": "Testpartien aufzeichnen",
+      "zh-CN": "记录测试对局"
+    },
+    "captureHint": {
+      "en": "Press G to start Deadlock with recording. Files are saved locally.",
+      "ru": "Запускайте Deadlock клавишей G для записи. Файлы сохраняются локально.",
+      "es": "Pulsa G para iniciar Deadlock con la grabación. Los archivos se guardan localmente.",
+      "pt-BR": "Pressione G para iniciar o Deadlock com a gravação. Os arquivos são salvos localmente.",
+      "de": "Starte Deadlock mit G, um aufzuzeichnen. Dateien werden lokal gespeichert.",
+      "zh-CN": "按 G 启动 Deadlock 并记录。文件保存在本机。"
+    },
+    "openLatestCapture": {
+      "en": "Open latest capture",
+      "ru": "Открыть последнюю запись",
+      "es": "Abrir la última grabación",
+      "pt-BR": "Abrir a última gravação",
+      "de": "Letzte Aufzeichnung öffnen",
+      "zh-CN": "打开最新记录"
+    },
+    "openCaptures": {
+      "en": "Open all captures",
+      "ru": "Открыть все записи",
+      "es": "Abrir todas las grabaciones",
+      "pt-BR": "Abrir todas as gravações",
+      "de": "Alle Aufzeichnungen öffnen",
+      "zh-CN": "打开所有记录"
+    },
+    "noCaptures": {
+      "en": "No captures yet. Enable recording and start a test match.",
+      "ru": "Записей пока нет. Включите запись и запустите тестовый матч.",
+      "es": "Todavía no hay grabaciones. Activa la grabación e inicia una partida de prueba.",
+      "pt-BR": "Ainda não há gravações. Ative a gravação e inicie uma partida de teste.",
+      "de": "Noch keine Aufzeichnungen. Aktiviere die Aufzeichnung und starte eine Testpartie.",
+      "zh-CN": "暂无记录。启用记录后开始测试对局。"
+    },
+    "captureMarker": {
+      "en": "Copy lag marker command (F7)",
+      "ru": "Скопировать команду отметки лага (F7)",
+      "es": "Copiar el comando para marcar un tirón (F7)",
+      "pt-BR": "Copiar o comando para marcar uma travada (F7)",
+      "de": "Befehl zum Markieren eines Rucklers kopieren (F7)",
+      "zh-CN": "复制卡顿标记命令（F7）"
+    },
+    "captureMarkerHint": {
+      "en": "Paste this in F7 after a freeze to mark the time and request frame and network reports.",
+      "ru": "Вставьте команду в F7 сразу после фриза. Она отметит время и запросит отчёты о кадрах и сети.",
+      "es": "Pega el comando en F7 tras un tirón para marcar la hora y pedir informes de cuadros y red.",
+      "pt-BR": "Cole o comando no F7 após uma travada para marcar a hora e solicitar relatórios de quadros e rede.",
+      "de": "Füge den Befehl nach einem Ruckler in F7 ein, um den Zeitpunkt zu markieren und Frame- und Netzwerkberichte abzurufen.",
+      "zh-CN": "卡顿后将命令粘贴到 F7 控制台，以标记时间并请求帧与网络报告。"
+    },
+    "captureStarted": {
+      "en": "Recording match diagnostics locally.",
+      "ru": "Запись диагностики матча началась.",
+      "es": "Se están registrando los datos de diagnóstico de la partida en este equipo.",
+      "pt-BR": "Gravando o diagnóstico da partida neste computador.",
+      "de": "Die Partiediagnose wird lokal aufgezeichnet.",
+      "zh-CN": "正在本地记录对局诊断信息。"
+    },
+    "captureStartedWithoutHud": {
+      "en": "Recording locally. Use the F7 marker to request frame and network reports on this client.",
+      "ru": "Запись началась. На этом клиенте отчёты о кадрах и сети можно запросить командой отметки в F7.",
+      "es": "Grabación local en curso. Usa el comando de F7 para solicitar informes de cuadros y red en este cliente.",
+      "pt-BR": "Gravação local em andamento. Use o comando do F7 para solicitar relatórios de quadros e rede neste cliente.",
+      "de": "Lokale Aufzeichnung läuft. Mit dem F7-Befehl lassen sich auf diesem Client Frame- und Netzwerkberichte abrufen.",
+      "zh-CN": "正在本地记录。此客户端可通过 F7 标记命令请求帧与网络报告。"
+    },
+    "removeLauncherData": {
+      "en": "Remove launcher data",
+      "ru": "Удалить данные лаунчера",
+      "es": "Eliminar los datos del lanzador",
+      "pt-BR": "Remover dados do launcher",
+      "de": "Launcher-Daten löschen",
+      "zh-CN": "清除启动器数据"
+    },
+    "deadlockBuild": {
+      "en": "Deadlock build",
+      "ru": "Сборка Deadlock",
+      "es": "Versión de Deadlock",
+      "pt-BR": "Versão do Deadlock",
+      "de": "Deadlock-Version",
+      "zh-CN": "Deadlock 版本"
+    },
+    "returnToSettings": {
+      "en": "return to settings",
+      "ru": "вернуться в настройки",
+      "es": "volver a los ajustes",
+      "pt-BR": "voltar às configurações",
+      "de": "zurück zu den Einstellungen",
+      "zh-CN": "返回设置"
+    },
+    "noLauncherFolders": {
+      "en": "  No launcher folders found.",
+      "ru": "  Папки лаунчера не найдены.",
+      "es": "  No se encontraron carpetas del lanzador.",
+      "pt-BR": "  Nenhuma pasta do launcher encontrada.",
+      "de": "  Keine Launcher-Ordner gefunden.",
+      "zh-CN": "  未找到启动器文件夹。"
+    },
+    "removeDataDetails": {
+      "en": "This removes prepared clients and servers, sessions, logs and settings, then closes the launcher.",
+      "ru": "Будут удалены подготовленные клиенты и серверы, сессии, журналы и настройки. Лаунчер закроется.",
+      "es": "Se eliminarán los clientes y servidores preparados, las sesiones, los registros y los ajustes. Luego se cerrará el lanzador.",
+      "pt-BR": "Os clientes e servidores preparados, sessões, logs e configurações serão removidos. Depois o launcher será fechado.",
+      "de": "Vorbereitete Clients und Server, Sitzungen, Protokolle und Einstellungen werden gelöscht. Danach wird der Launcher geschlossen.",
+      "zh-CN": "此操作将删除已准备的客户端和服务器、会话、日志及设置，然后关闭启动器。"
+    },
+    "removeAndClose": {
+      "en": "Remove and close",
+      "ru": "Удалить и закрыть",
+      "es": "Eliminar y cerrar",
+      "pt-BR": "Remover e fechar",
+      "de": "Löschen und schließen",
+      "zh-CN": "删除并关闭"
+    },
+    "cancel": {
+      "en": "Cancel",
+      "ru": "Отмена",
+      "es": "Cancelar",
+      "pt-BR": "Cancelar",
+      "de": "Abbrechen",
+      "zh-CN": "取消"
+    },
+    "cleanupLogLocation": {
+      "en": "  Cleanup errors will be saved here",
+      "ru": "  При ошибке отчёт появится здесь",
+      "es": "  Los errores de limpieza se guardarán aquí",
+      "pt-BR": "  Erros da limpeza serão salvos aqui",
+      "de": "  Fehler beim Löschen werden hier gespeichert",
+      "zh-CN": "  清理失败的记录将保存在此处"
+    },
+    "on": {
+      "en": "on",
+      "ru": "включён",
+      "es": "activado",
+      "pt-BR": "ativado",
+      "de": "an",
+      "zh-CN": "已开启"
+    },
+    "off": {
+      "en": "off",
+      "ru": "выключен",
+      "es": "desactivado",
+      "pt-BR": "desativado",
+      "de": "aus",
+      "zh-CN": "已关闭"
+    },
+    "disableDebug": {
+      "en": "Disable debug logging",
+      "ru": "Выключить подробный журнал",
+      "es": "Desactivar el registro detallado",
+      "pt-BR": "Desativar logs detalhados",
+      "de": "Ausführliche Protokollierung deaktivieren",
+      "zh-CN": "关闭详细日志"
+    },
+    "enableDebug": {
+      "en": "Enable debug logging",
+      "ru": "Включить подробный журнал",
+      "es": "Activar el registro detallado",
+      "pt-BR": "Ativar logs detalhados",
+      "de": "Ausführliche Protokollierung aktivieren",
+      "zh-CN": "开启详细日志"
+    },
+    "openLogs": {
+      "en": "Open the log folder",
+      "ru": "Открыть папку журналов",
+      "es": "Abrir la carpeta de registros",
+      "pt-BR": "Abrir a pasta de logs",
+      "de": "Protokollordner öffnen",
+      "zh-CN": "打开日志文件夹"
+    },
+    "pasteInF7": {
+      "en": "  Paste the connection command into F7.",
+      "ru": "  Вставьте команду подключения в F7.",
+      "es": "  Pega el comando de conexión en la consola F7.",
+      "pt-BR": "  Cole o comando de conexão no console F7.",
+      "de": "  Füge den Verbindungsbefehl in die F7-Konsole ein.",
+      "zh-CN": "  请将连接命令粘贴到 F7 控制台。"
+    },
+    "clientCheckFailed": {
+      "en": "  Could not check for a running Deadlock client.",
+      "ru": "  Не удалось проверить запущенные копии Deadlock.",
+      "es": "  No se pudo comprobar si Deadlock estaba en ejecución.",
+      "pt-BR": "  Não foi possível verificar se o Deadlock está em execução.",
+      "de": "  Es konnte nicht geprüft werden, ob Deadlock bereits läuft.",
+      "zh-CN": "  无法检查 Deadlock 是否已在运行。"
+    },
+    "clientAlreadyRunning": {
+      "en": "  Close the running Deadlock client and press G again.",
+      "ru": "  Закройте открытый Deadlock и нажмите G ещё раз.",
+      "es": "  Cierra Deadlock y vuelve a pulsar G.",
+      "pt-BR": "  Feche o Deadlock e pressione G novamente.",
+      "de": "  Schließe Deadlock und drücke noch einmal G.",
+      "zh-CN": "  请关闭正在运行的 Deadlock，然后再次按 G。"
+    },
+    "clientStartFailed": {
+      "en": "  Could not start Deadlock.",
+      "ru": "  Не удалось запустить Deadlock.",
+      "es": "  No se pudo iniciar Deadlock.",
+      "pt-BR": "  Não foi possível iniciar o Deadlock.",
+      "de": "  Deadlock konnte nicht gestartet werden.",
+      "zh-CN": "  无法启动 Deadlock。"
+    },
+    "seconds": {
+      "en": " s",
+      "ru": " с",
+      "es": " s",
+      "pt-BR": " s",
+      "de": " s",
+      "zh-CN": " 秒"
+    },
+    "stopping": {
+      "en": "Stopping",
+      "ru": "Остановка",
+      "es": "Deteniendo",
+      "pt-BR": "Encerrando",
+      "de": "Wird gestoppt",
+      "zh-CN": "正在停止"
+    },
+    "steamGameMissing": {
+      "en": "Deadlock was not found. Specify your Steam library with --steamapps.",
+      "ru": "Deadlock не найден. Укажите путь к библиотеке Steam через --steamapps.",
+      "es": "No se encontró Deadlock. Indica la biblioteca de Steam con --steamapps.",
+      "pt-BR": "Deadlock não foi encontrado. Informe sua biblioteca do Steam com --steamapps.",
+      "de": "Deadlock wurde nicht gefunden. Gib deine Steam-Bibliothek mit --steamapps an.",
+      "zh-CN": "未找到 Deadlock。请使用 --steamapps 指定 Steam 库。"
+    },
+    "compatibleGameMissing": {
+      "en": "Deadlock {value} was not found. Use --server-root for a compatible copy or --steamapps for your Steam library.",
+      "ru": "Не найден Deadlock {value}. Укажите папку совместимой копии через --server-root или библиотеку Steam через --steamapps.",
+      "es": "No se encontró Deadlock {value}. Usa --server-root para indicar una copia compatible o --steamapps para la biblioteca de Steam.",
+      "pt-BR": "Deadlock {value} não foi encontrado. Use --server-root para indicar uma cópia compatível ou --steamapps para a biblioteca do Steam.",
+      "de": "Deadlock {value} wurde nicht gefunden. Gib eine kompatible Kopie mit --server-root oder deine Steam-Bibliothek mit --steamapps an.",
+      "zh-CN": "未找到 Deadlock {value}。请使用 --server-root 指定兼容的副本，或使用 --steamapps 指定 Steam 库。"
+    },
+    "checksumMismatch": {
+      "en": "Checksum mismatch for ",
+      "ru": "Не совпала контрольная сумма ",
+      "es": "No coincide la suma de comprobación de ",
+      "pt-BR": "A soma de verificação não confere para ",
+      "de": "Prüfsumme stimmt nicht überein für ",
+      "zh-CN": "校验和不匹配： "
+    },
+    "publishDirectoryFailed": {
+      "en": "Could not rename the folder to {value} ({detail}). Close Deadlock and other launchers, check write permissions and retry.",
+      "ru": "Не удалось переименовать папку в {value} ({detail}). Закройте Deadlock и другие экземпляры лаунчера, проверьте права на запись и повторите запуск.",
+      "es": "No se pudo renombrar la carpeta a {value} ({detail}). Cierra Deadlock y los demás lanzadores, comprueba los permisos de escritura e inténtalo de nuevo.",
+      "pt-BR": "Não foi possível renomear a pasta para {value} ({detail}). Feche o Deadlock e outros launchers, confira as permissões de gravação e tente novamente.",
+      "de": "Der Ordner konnte nicht in {value} umbenannt werden ({detail}). Schließe Deadlock und andere Launcher, prüfe die Schreibrechte und versuche es erneut.",
+      "zh-CN": "无法将文件夹重命名为 {value}（{detail}）。请关闭 Deadlock 和其他启动器，检查写入权限后重试。"
+    },
+    "serverDirectoryMissing": {
+      "en": "Server directory not found ",
+      "ru": "Не найдена папка сервера ",
+      "es": "No se encontró la carpeta del servidor ",
+      "pt-BR": "Pasta do servidor não encontrada ",
+      "de": "Serververzeichnis nicht gefunden ",
+      "zh-CN": "未找到服务器目录： "
+    },
+    "serverSetupPlan": {
+      "en": "Set up {value} using Steam hard links and download Deadworks 0.6.10 from GitHub",
+      "ru": "Сервер в {value} со ссылками на файлы Steam и Deadworks 0.6.10 с GitHub",
+      "es": "Preparar {value} con enlaces físicos a los archivos de Steam y descargar Deadworks 0.6.10 desde GitHub",
+      "pt-BR": "Preparar {value} com links físicos para os arquivos do Steam e baixar o Deadworks 0.6.10 do GitHub",
+      "de": "{value} mit Hardlinks zu Steam-Dateien einrichten und Deadworks 0.6.10 von GitHub herunterladen",
+      "zh-CN": "使用 Steam 文件的硬链接准备 {value}，并从 GitHub 下载 Deadworks 0.6.10"
+    },
+    "readerSetupPlan": {
+      "en": "Source 2 Viewer 21.2 from GitHub to read game data",
+      "ru": "Source 2 Viewer 21.2 с GitHub для чтения данных игры",
+      "es": "Source 2 Viewer 21.2 de GitHub para leer los datos del juego",
+      "pt-BR": "Source 2 Viewer 21.2 do GitHub para ler os dados do jogo",
+      "de": "Source 2 Viewer 21.2 von GitHub zum Lesen der Spieldaten",
+      "zh-CN": "从 GitHub 获取 Source 2 Viewer 21.2 以读取游戏数据"
+    },
+    "runtimeSetupPlan": {
+      "en": ".NET Runtime 10 x64 from Microsoft",
+      "ru": ".NET Runtime 10 x64 с сайта Microsoft",
+      "es": ".NET Runtime 10 x64 de Microsoft",
+      "pt-BR": ".NET Runtime 10 x64 da Microsoft",
+      "de": ".NET Runtime 10 x64 von Microsoft",
+      "zh-CN": "从 Microsoft 获取 .NET Runtime 10 x64"
+    },
+    "checkingGame": {
+      "en": "Checking Deadlock build 6965",
+      "ru": "Проверка Deadlock 6965",
+      "es": "Comprobando la versión 6965 de Deadlock",
+      "pt-BR": "Verificando a versão 6965 do Deadlock",
+      "de": "Deadlock-Version 6965 wird geprüft",
+      "zh-CN": "正在检查 Deadlock 6965 版本"
+    },
+    "downloadingRuntime": {
+      "en": "Downloading .NET Runtime 10",
+      "ru": "Загрузка .NET Runtime 10",
+      "es": "Descargando .NET Runtime 10",
+      "pt-BR": "Baixando o .NET Runtime 10",
+      "de": ".NET Runtime 10 wird heruntergeladen",
+      "zh-CN": "正在下载 .NET Runtime 10"
+    },
+    "runtimeDownloadFailed": {
+      "en": "Could not download .NET Runtime 10 x64. Install it from Microsoft and retry.",
+      "ru": "Не удалось скачать .NET Runtime 10 x64. Установите его с сайта Microsoft и повторите запуск.",
+      "es": "No se pudo descargar .NET Runtime 10 x64. Instálalo desde Microsoft e inténtalo de nuevo.",
+      "pt-BR": "Não foi possível baixar o .NET Runtime 10 x64. Instale-o pelo site da Microsoft e tente novamente.",
+      "de": ".NET Runtime 10 x64 konnte nicht heruntergeladen werden. Lade es von Microsoft herunter, installiere es und versuche es erneut.",
+      "zh-CN": "无法下载 .NET Runtime 10 x64。请从 Microsoft 官网安装后重试。"
+    },
+    "downloadingReader": {
+      "en": "Downloading Source 2 Viewer",
+      "ru": "Загрузка Source 2 Viewer",
+      "es": "Descargando Source 2 Viewer",
+      "pt-BR": "Baixando o Source 2 Viewer",
+      "de": "Source 2 Viewer wird heruntergeladen",
+      "zh-CN": "正在下载 Source 2 Viewer"
+    },
+    "readingVpk": {
+      "en": "Reading game data from the VPK",
+      "ru": "Чтение данных из VPK",
+      "es": "Leyendo datos del VPK",
+      "pt-BR": "Lendo dados do VPK",
+      "de": "Daten werden aus dem VPK gelesen",
+      "zh-CN": "正在读取 VPK 中的游戏数据"
+    },
+    "invalidGameData": {
+      "en": "Invalid game data in ",
+      "ru": "Неверные данные ",
+      "es": "Datos del juego no válidos en ",
+      "pt-BR": "Dados do jogo inválidos em ",
+      "de": "Ungültige Spieldaten in ",
+      "zh-CN": "游戏数据无效： "
+    },
+    "installingDeadworks": {
+      "en": "Installing Deadworks 0.6.10",
+      "ru": "Установка Deadworks 0.6.10",
+      "es": "Instalando Deadworks 0.6.10",
+      "pt-BR": "Instalando o Deadworks 0.6.10",
+      "de": "Deadworks 0.6.10 wird installiert",
+      "zh-CN": "正在安装 Deadworks 0.6.10"
+    },
+    "linkingSteamFiles": {
+      "en": "Linking Steam game files",
+      "ru": "Подключение файлов Steam",
+      "es": "Enlazando los archivos de Steam",
+      "pt-BR": "Vinculando os arquivos do Steam",
+      "de": "Steam-Spieldateien werden verknüpft",
+      "zh-CN": "正在为 Steam 游戏文件创建链接"
+    },
+    "bindAddressRequired": {
+      "en": "Specify --bind. Available addresses are {value}.",
+      "ru": "Укажите --bind. Доступны {value}.",
+      "es": "Indica --bind. Direcciones disponibles: {value}.",
+      "pt-BR": "Informe --bind. Endereços disponíveis: {value}.",
+      "de": "Gib --bind an. Verfügbare Adressen: {value}.",
+      "zh-CN": "请指定 --bind。可用地址：{value}。"
+    },
+    "lanAddressMissing": {
+      "en": "No active IPv4 address for LAN or Radmin VPN.",
+      "ru": "Нет активного IPv4 для LAN или Radmin VPN.",
+      "es": "No hay una dirección IPv4 activa para LAN o Radmin VPN.",
+      "pt-BR": "Nenhum endereço IPv4 ativo para LAN ou Radmin VPN.",
+      "de": "Keine aktive IPv4-Adresse für LAN oder Radmin VPN vorhanden.",
+      "zh-CN": "未找到可用于局域网或 Radmin VPN 的有效 IPv4 地址。"
+    },
+    "networkBindingMode": {
+      "en": "Use --mode lan to bind to a network address.",
+      "ru": "Для сетевого адреса выберите --mode lan.",
+      "es": "Usa --mode lan para elegir una dirección de red.",
+      "pt-BR": "Use --mode lan para selecionar um endereço de rede.",
+      "de": "Verwende --mode lan, um eine Netzwerkadresse auszuwählen.",
+      "zh-CN": "请使用 --mode lan 绑定到网络地址。"
+    },
+    "portableHudRequired": {
+      "en": "Use the portable Chaos Roll launcher to start Deadlock with the HUD.",
+      "ru": "Для запуска с HUD используйте переносимый лаунчер Chaos Roll.",
+      "es": "Usa el lanzador portátil de Chaos Roll para iniciar Deadlock con el HUD.",
+      "pt-BR": "Use o launcher portátil do Chaos Roll para iniciar o Deadlock com o HUD.",
+      "de": "Verwende den portablen Chaos Roll Launcher, um Deadlock mit dem HUD zu starten.",
+      "zh-CN": "请使用便携版 Chaos Roll 启动器启动带 HUD 的 Deadlock。"
+    },
+    "joinByCode": {
+      "en": "Join with a code",
+      "ru": "Войти по коду",
+      "es": "Unirse con código",
+      "pt-BR": "Entrar com código",
+      "de": "Mit Code beitreten",
+      "zh-CN": "用代码加入"
+    },
+    "joinLan": {
+      "en": "Join over LAN",
+      "ru": "Войти по LAN",
+      "es": "Unirse por LAN",
+      "pt-BR": "Entrar via LAN",
+      "de": "Über LAN beitreten",
+      "zh-CN": "通过局域网加入"
+    },
+    "solo": {
+      "en": "Solo",
+      "ru": "Одиночная игра",
+      "es": "Un jugador",
+      "pt-BR": "Partida solo",
+      "de": "Einzelspieler",
+      "zh-CN": "单人游戏"
+    },
+    "hostByCode": {
+      "en": "Invite by code",
+      "ru": "Создать матч по коду",
+      "es": "Invitar con código",
+      "pt-BR": "Convidar por código",
+      "de": "Per Code einladen",
+      "zh-CN": "通过代码邀请"
+    },
+    "nativePreparing": {
+      "en": "Preparing the first launch…",
+      "ru": "Подготовка первого запуска…",
+      "es": "Preparando el primer inicio…",
+      "pt-BR": "Preparando a primeira execução…",
+      "de": "Erster Start wird vorbereitet…",
+      "zh-CN": "正在准备首次启动…"
+    },
+    "nativeExitStatus": {
+      "en": "Launcher exited with code {value}.",
+      "ru": "Лаунчер завершился с кодом {value}.",
+      "es": "El lanzador se cerró con el código {value}.",
+      "pt-BR": "O launcher foi encerrado com o código {value}.",
+      "de": "Launcher wurde mit Code {value} beendet.",
+      "zh-CN": "启动器已退出（退出代码 {value}）。"
+    },
+    "nativeExitPrompt": {
+      "en": "Press Enter to exit.",
+      "ru": "Нажмите Enter для выхода.",
+      "es": "Pulsa Enter para salir.",
+      "pt-BR": "Pressione Enter para sair.",
+      "de": "Drücke Enter zum Beenden.",
+      "zh-CN": "按 Enter 退出。"
+    },
+    "nativeNodeRequired": {
+      "en": "Node.js 24 is required for hosting.",
+      "ru": "Для создания матча нужен Node.js 24.",
+      "es": "Se necesita Node.js 24 para crear una partida.",
+      "pt-BR": "O Node.js 24 é necessário para criar uma partida.",
+      "de": "Zum Hosten ist Node.js 24 erforderlich.",
+      "zh-CN": "创建房间需要 Node.js 24。"
+    },
+    "nativeRelayError": {
+      "en": "Relay connection failed.",
+      "ru": "Не удалось подключиться к реле.",
+      "es": "No se pudo conectar con el relé.",
+      "pt-BR": "Não foi possível conectar ao relay.",
+      "de": "Verbindung zum Relay fehlgeschlagen.",
+      "zh-CN": "无法连接到中继服务器。"
+    },
+    "nativeRelayTimeout": {
+      "en": "Relay request timed out.",
+      "ru": "Истекло время ожидания ответа от реле.",
+      "es": "Se agotó el tiempo de espera del relé.",
+      "pt-BR": "O relay demorou demais para responder.",
+      "de": "Zeitüberschreitung bei der Relay-Anfrage.",
+      "zh-CN": "中继服务器请求超时。"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "ability": [
+    { "pattern": "^(?:AbilityCooldown|AbilityCooldownBetweenCharge|AbilityCastDelay|AbilityChannelTime|AbilityDuration|AbilityPostCastDuration|[A-Za-z]*(?:Buff|Debuff|Stun|Slow|Root|Silence|Burn|Reveal|Immobilize|Tether|Puddle|GroundFlame|AuraLinger|BuildUp|Knockdown|Knockup|Disarm|Sleep|Mark)Duration)$", "kind": "timing" },
+    { "pattern": "^(?:(?!Camera)[A-Za-z]*(?:Radius|Range|HalfHeight|ProjectileSpeed)|RadiusMin|RadiusMax|RadiusIncreasePerPulse|BulletRadiusOverride|OnLandDamageRadiusStart|TrapHeight|TimeWallHeight|GroundAuraHeight|ZombieWallHeight|MissileSpeed)$", "kind": "distance" },
+    { "pattern": "^(?:Damage|DPS|ImpactDamage|BonusDamage|MinDamage|MaxDamage|PulseDamage|BlastDamage|ExplosionDamage|DamagePerBullet|MagicDamagePerBullet|HealAmount|HealPerSecond|HealingPerSecond|BonusHealthRegen|SummonHealth|TurretBaseHealth|CombatBarrier|SlideScale)$", "kind": "amount" },
+    { "pattern": "^(?:SlowPercent|FireRateSlow|BulletResist|TechResist|WeaponPowerDebuff)$", "kind": "percent" }
+  ],
+  "starting": ["EMaxHealth", "EBaseHealthRegen", "EMaxMoveSpeed", "ESprintSpeed", "ECrouchSpeed", "EMoveAcceleration", "EGroundDashDistanceInMeters", "EAirDashDistanceInMeters", "EGroundDashDuration", "EAirDashDuration", "ELightMeleeDamage", "EHeavyMeleeDamage", "EStamina", "EStaminaRegenPerSecond", "EReloadSpeed", "EWeaponPowerScale", "ETechDuration", "ETechRange", "EHeroBulletLifestealEffectiveness", "EHeroSpiritLifestealEffectiveness"],
+  "startingPercent": ["ETechArmorDamageReduction", "EMeleeResist", "EDebuffResist", "EBulletLifesteal"],
+  "level": ["MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL", "MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL", "MODIFIER_VALUE_BASE_MELEE_DAMAGE_FROM_LEVEL", "MODIFIER_VALUE_TECH_POWER", "MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL_ALT_FIRE"]
+}

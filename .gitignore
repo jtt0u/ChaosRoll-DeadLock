@@ -1,0 +1,10 @@
+/build/
+/node_modules/
+/.modlock/
+/src/Deadworks/bin/
+/src/Deadworks/obj/
+/tools/ClientVData/bin/
+/tools/ClientVData/obj/
+/.env
+/.env.*
+/data/

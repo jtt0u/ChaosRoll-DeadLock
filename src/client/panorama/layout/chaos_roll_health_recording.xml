@@ -1,0 +1,10 @@
+<root>
+    <scripts>
+        <include src="s2r://panorama/scripts/dw_addon.vjs_c" />
+        <include src="s2r://panorama/scripts/chaos_roll_match_stats.vjs_c" />
+        <include src="s2r://panorama/scripts/chaos_roll_scoreboard.vjs_c" />
+        <include src="s2r://panorama/scripts/chaos_roll_diagnostics.vjs_c" />
+        <include src="s2r://panorama/scripts/chaos_roll_health.vjs_c" />
+    </scripts>
+    <Panel hittest="false" hittestchildren="false" />
+</root>
