@@ -110,7 +110,8 @@ static async Task<LauncherUpdate.Result> CheckForUpdatesAsync(bool manual, bool 
     catch (Exception error)
     {
         WriteLauncherDebug(session, "update.failed", error.ToString());
-        Console.Error.WriteLine(text("updateFailed"));
+        var limited = error is HttpRequestException { StatusCode: System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests };
+        Console.Error.WriteLine(text(limited ? "updateLimited" : "updateFailed"));
         if (!manual) await Task.Delay(1000);
         return LauncherUpdate.Result.Failed;
     }

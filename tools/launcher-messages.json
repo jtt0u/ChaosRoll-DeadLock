@@ -64,6 +64,14 @@
       "de": "Update installiert. Öffne den Launcher, um die neue Version zu starten.",
       "zh-CN": "更新已安装。请打开启动器运行新版本。"
     },
+    "updateLimited": {
+      "en": "GitHub is limiting update checks. Try again later or download the launcher from GitHub Releases.",
+      "ru": "GitHub ограничил проверку обновлений. Попробуйте позже или скачайте лаунчер из GitHub Releases.",
+      "es": "GitHub limita las consultas. Inténtalo más tarde o descarga el lanzador desde GitHub Releases.",
+      "pt-BR": "O GitHub limitou as consultas. Tente mais tarde ou baixe o launcher no GitHub Releases.",
+      "de": "GitHub begrenzt die Anfragen. Versuche es später erneut oder lade den Launcher über GitHub Releases herunter.",
+      "zh-CN": "GitHub 限制了更新检查。请稍后重试或从 GitHub Releases 下载启动器。"
+    },
     "updateFailed": {
       "en": "Update unavailable. You can try again in Settings.",
       "ru": "Обновление недоступно. Повторите попытку в настройках.",

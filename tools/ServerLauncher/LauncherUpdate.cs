@@ -2,14 +2,17 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 internal static class LauncherUpdate
 {
     internal enum Result { Current, Installed, Failed }
-    internal sealed record Asset(string Tag, string Url, long Size, string Digest);
+    internal sealed record Asset(string Tag, string Url, long? Size, string Digest);
     const string Repo = "jtt0u/deadlock-chaos-roll-releases";
     const string Name = "ChaosRollServer.exe";
     const string Api = "https://api.github.com/repos/" + Repo + "/releases/latest";
+    const string Releases = "https://github.com/" + Repo + "/releases/";
+    const long MaxSize = 256 * 1024 * 1024;
     internal static readonly string VersionTag = "v" + Assembly.GetExecutingAssembly().GetName().Version!.ToString(3);
 
     internal static bool Enabled()
@@ -22,22 +25,59 @@ internal static class LauncherUpdate
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
+    static bool Newer(string? tag, Version current) =>
+        tag is ['v', ..] && Version.TryParse(tag[1..], out var version) &&
+        version.Build >= 0 && version.Revision < 0 && tag == "v" + version && version > current;
+
     internal static Asset? SelectAsset(JsonElement release, Version current)
     {
         if (release.GetProperty("draft").GetBoolean() || release.GetProperty("prerelease").GetBoolean()) return null;
         var tag = release.GetProperty("tag_name").GetString();
-        if (tag is not ['v', ..] || !Version.TryParse(tag[1..], out var version) ||
-            version.Build < 0 || version.Revision >= 0 || tag != "v" + version || version <= current) return null;
+        if (tag is null || !Newer(tag, current)) return null;
 
         var asset = release.GetProperty("assets").EnumerateArray().Single(item => item.GetProperty("name").GetString() == Name);
-        var url = $"https://github.com/{Repo}/releases/download/{tag}/{Name}";
+        var url = $"{Releases}download/{tag}/{Name}";
         var size = asset.GetProperty("size").GetInt64();
         var digest = asset.GetProperty("digest").GetString();
         if (asset.GetProperty("browser_download_url").GetString() != url ||
-            asset.GetProperty("state").GetString() != "uploaded" || size is <= 0 or > 256 * 1024 * 1024 ||
+            asset.GetProperty("state").GetString() != "uploaded" || size is <= 0 or > MaxSize ||
             digest is not { Length: 71 } || !digest.StartsWith("sha256:", StringComparison.Ordinal) ||
             !digest[7..].All(char.IsAsciiHexDigit)) throw new InvalidDataException("Invalid launcher release");
         return new Asset(tag, url, size, digest[7..]);
+    }
+
+    // The public release link works even when an IP has exhausted its REST API quota.
+    internal static async Task<Asset?> FindUpdateAsync(HttpClient http, Version current)
+    {
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+            using var request = new HttpRequestMessage(HttpMethod.Head, Releases + "latest");
+            using var response = await http.SendAsync(request, timeout.Token);
+            const string prefix = Releases + "tag/";
+            var location = response.Headers.Location?.OriginalString;
+            if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308) ||
+                location == null || !location.StartsWith(prefix, StringComparison.Ordinal))
+                throw new InvalidDataException("Unexpected release link");
+            var tag = location[prefix.Length..];
+            if (!Newer(tag, current)) return null;
+
+            var html = await http.GetStringAsync(Releases + "expanded_assets/" + tag, timeout.Token);
+            var url = $"{Releases}download/{tag}/{Name}";
+            var link = $"href=\"{new Uri(url).AbsolutePath}\"";
+            var rows = html.Split("</li>").Where(row => row.Contains(link, StringComparison.Ordinal)).ToArray();
+            if (rows.Length != 1) throw new InvalidDataException("Missing or duplicate release asset");
+            var hashes = Regex.Matches(rows[0], @">sha256:([a-fA-F0-9]{64})<");
+            if (hashes.Count != 1) throw new InvalidDataException("Missing or ambiguous release digest");
+            return new Asset(tag, url, null, hashes[0].Groups[1].Value);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidDataException)
+        {
+            // If GitHub changes the page format, require independent metadata from the API.
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            using var metadata = JsonDocument.Parse(await http.GetByteArrayAsync(Api, timeout.Token));
+            return SelectAsset(metadata.RootElement, current);
+        }
     }
 
     internal static async Task<Result> RunAsync(bool restart, Action<string> announce)
@@ -48,9 +88,7 @@ internal static class LauncherUpdate
             MaxResponseContentBufferSize = 1024 * 1024
         };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("ChaosRoll/" + VersionTag[1..]);
-        using var check = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        using var metadata = JsonDocument.Parse(await http.GetByteArrayAsync(Api, check.Token));
-        var release = SelectAsset(metadata.RootElement, Version.Parse(VersionTag[1..]));
+        var release = await FindUpdateAsync(http, Version.Parse(VersionTag[1..]));
         if (release is null) return Result.Current;
 
         // Only one process may update this copy. Recheck the file in case another instance won.
@@ -65,7 +103,8 @@ internal static class LauncherUpdate
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
         try
         {
-            await DownloadAsync(http, release, staged, timeout.Token);
+            var length = await DownloadAsync(http, release, staged, timeout.Token);
+            release = release with { Size = length };
             using var launched = Install(exe, staged, release, restart);
             if (launched is not null)
             {
@@ -85,7 +124,7 @@ internal static class LauncherUpdate
         }
     }
 
-    static async Task DownloadAsync(HttpClient client, Asset asset, string staged, CancellationToken token)
+    static async Task<long> DownloadAsync(HttpClient client, Asset asset, string staged, CancellationToken token)
     {
         var url = new Uri(asset.Url);
         for (var redirects = 0; redirects < 4; redirects++)
@@ -101,16 +140,18 @@ internal static class LauncherUpdate
                 continue;
             }
             response.EnsureSuccessStatusCode();
+            var size = asset.Size ?? response.Content.Headers.ContentLength;
+            if (size is null or <= 0 or > MaxSize) throw new InvalidDataException("Invalid release size");
             await using var input = await response.Content.ReadAsStreamAsync(token);
             await using var output = new FileStream(staged, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
             var buffer = new byte[81920];
             int count;
             while ((count = await input.ReadAsync(buffer, token)) > 0)
             {
-                if (output.Position + count > asset.Size) throw new InvalidDataException("Oversized download");
+                if (output.Position + count > size.Value) throw new InvalidDataException("Oversized download");
                 await output.WriteAsync(buffer.AsMemory(0, count), token);
             }
-            return;
+            return size.Value;
         }
         throw new InvalidDataException("Too many redirects");
     }
