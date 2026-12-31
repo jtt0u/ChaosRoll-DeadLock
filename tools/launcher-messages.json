@@ -464,22 +464,6 @@
       "de": "Mit Teambalance spielen oder alles dem Zufall überlassen?",
       "zh-CN": "想平衡两队的属性，还是完全随机？"
     },
-    "randomRules": {
-      "en": "Stats are randomized without balancing team totals.",
-      "ru": "Характеристики выпадают случайно, без выравнивания команд.",
-      "es": "Los atributos se sortean sin equilibrar los totales por equipo.",
-      "pt-BR": "Os atributos são sorteados sem equilibrar os totais das equipes.",
-      "de": "Zufällige Werte ohne Ausgleich zwischen den Teams.",
-      "zh-CN": "属性完全随机，不平衡两队的总点数。"
-    },
-    "balancedRules": {
-      "en": "Teams of equal size get equal bonus and penalty totals.",
-      "ru": "Команды одного размера получают поровну очков усилений и ослаблений.",
-      "es": "Los equipos del mismo tamaño reciben los mismos totales de mejoras y penalizaciones.",
-      "pt-BR": "Equipes do mesmo tamanho recebem os mesmos totais de bônus e penalidades.",
-      "de": "Gleich große Teams erhalten insgesamt gleich viele Bonus- und Maluspunkte.",
-      "zh-CN": "人数相同的队伍获得相同的强化总点数和削弱总点数。"
-    },
     "playerCountInvalid": {
       "en": "Specify 1 to 12 players.",
       "ru": "Укажите от 1 до 12 игроков.",

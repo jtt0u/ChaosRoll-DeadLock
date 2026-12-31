@@ -121,8 +121,7 @@ export async function chooseRules(initial: 'Random' | 'Balance') {
         ? accent('› [ ') + styleText('bold', label) + accent(' ]')
         : `    ${label}  `
     })
-    console.log('  ' + buttons.join('    ') + '\n')
-    console.log('  ' + text(rules[selected] === 'Balance' ? 'balancedRules' : 'randomRules'))
+    console.log('  ' + buttons.join('    '))
     console.log(muted(`\n  ← →  Enter    ·    1 / 2    ·    Esc  ${text('back')}`))
   }
   draw()
