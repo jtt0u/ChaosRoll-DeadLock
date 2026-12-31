@@ -26,6 +26,18 @@ try
     string directory;
     if (payload is not null)
     {
+        var manual = args is ["--update"];
+        var justUpdated = Environment.GetEnvironmentVariable("DLCR_UPDATED_TO") == LauncherUpdate.VersionTag;
+        Environment.SetEnvironmentVariable("DLCR_UPDATED_TO", null);
+        if (manual || (interactive && args.Length == 0 && !justUpdated && LauncherUpdate.Enabled()))
+        {
+            var result = await CheckForUpdatesAsync(manual, !manual, Text, debugSession);
+            if (manual || result == LauncherUpdate.Result.Installed)
+            {
+                pause = false;
+                return result == LauncherUpdate.Result.Failed ? 1 : 0;
+            }
+        }
         directory = ExtractLauncher(payload, interactive, debugSession, Text("nativePreparing"));
     }
     else
@@ -38,6 +50,18 @@ try
     }
     WriteLauncherDebug(debugSession, "exe.payload-ready", directory);
     var status = await RunProjectLauncherAsync(directory, args, payload is not null, debugSession);
+    // The menu exits first, so an update never replaces an active game session.
+    while (status == 42 && interactive && payload is not null)
+    {
+        if (await CheckForUpdatesAsync(true, true, Text, debugSession) == LauncherUpdate.Result.Installed)
+        {
+            pause = false;
+            return 0;
+        }
+        Console.WriteLine(Text("updateReturn"));
+        Console.ReadKey(true);
+        status = await RunProjectLauncherAsync(directory, args, true, debugSession);
+    }
     WriteLauncherDebug(debugSession, "exe.exit", status.ToString(CultureInfo.InvariantCulture));
     if (status == 0 && args.Length == 0) pause = false;
     if (status != 0 && interactive)
@@ -70,6 +94,27 @@ finally
 
 [DllImport("kernel32.dll")]
 static extern uint GetConsoleProcessList([Out] uint[] ids, uint count);
+
+static async Task<LauncherUpdate.Result> CheckForUpdatesAsync(bool manual, bool restart,
+    Func<string, string> text, string session)
+{
+    Console.WriteLine(text("updateChecking"));
+    try
+    {
+        var result = await LauncherUpdate.RunAsync(restart, version =>
+            Console.WriteLine(text("updateInstalling").Replace("{value}", version)));
+        if (manual && result == LauncherUpdate.Result.Current) Console.WriteLine(text("updateCurrent"));
+        if (!restart && result == LauncherUpdate.Result.Installed) Console.WriteLine(text("updateInstalled"));
+        return result;
+    }
+    catch (Exception error)
+    {
+        WriteLauncherDebug(session, "update.failed", error.ToString());
+        Console.Error.WriteLine(text("updateFailed"));
+        if (!manual) await Task.Delay(1000);
+        return LauncherUpdate.Result.Failed;
+    }
+}
 
 static string LauncherLanguage(JsonElement languages)
 {

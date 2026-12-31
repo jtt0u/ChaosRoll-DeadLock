@@ -1,6 +1,6 @@
 import { execFile, spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { emitKeypressEvents, type Key } from 'node:readline'
 import { stdin, stdout } from 'node:process'
@@ -11,7 +11,7 @@ import { launcherCleanupTargets, scheduleLauncherCleanup } from './launcher-clea
 import { debug, debugDirectory, debugEnabled, debugError, debugLogPath, setLauncherDebug } from './launcher-debug.ts'
 import { captureDirectory, clientConsoleBaseline, diagnosticCaptureEnabled, diagnosticMarkerCommand, latestCapture,
   setDiagnosticCapture, startClientCapture, type DiagnosticContext } from './launcher-diagnostics.ts'
-import { language, languageNames, languageOptions, saveLanguage, text } from './launcher-language.ts'
+import { language, languageNames, languageOptions, preferencesDirectory, saveLanguage, text } from './launcher-language.ts'
 import { lanAdapters } from './launcher-network.ts'
 import { steamArchiveParent } from './launcher-setup.ts'
 import { parseConnectionCommand } from './relay/protocol.ts'
@@ -247,6 +247,7 @@ export async function settings(gameVersion: string, steamapps?: string) {
     const options = [
       { action: 'language', label: `${languageLabel}  ·  ${languageNames[language]}` },
       { action: 'details', label: detailsLabel }, { action: 'debug', label: debugLabel },
+      ...(process.env.DLCR_PORTABLE === '1' ? [{ action: 'updates', label: text('updates') }] : []),
       ...(process.platform === 'win32' ? [{ action: 'cleanup', label: text('removeLauncherData') }] : []),
       { action: 'back', label: text('back') },
     ]
@@ -261,6 +262,8 @@ export async function settings(gameVersion: string, steamapps?: string) {
         screen(detailsLabel)
         console.log(`  ${text('deadlockBuild')}  ${gameVersion}\n  Node.js  ${process.version}`)
         await backToMenu({ label: text('returnToSettings') })
+      } else if (action === 'updates') {
+        await updateSettings()
       } else if (action === 'cleanup') {
         await cleanupSettings(steamapps)
       } else {
@@ -269,6 +272,29 @@ export async function settings(gameVersion: string, steamapps?: string) {
     } catch (error) {
       if (!(error instanceof Back)) throw error
     }
+  }
+}
+
+async function updateSettings() {
+  const file = join(preferencesDirectory(), 'launcher-auto-update.txt')
+  let enabled = (await readFile(file, 'utf8').catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== 'ENOENT') throw error
+    return 'on'
+  })).trim() === 'on'
+  let selected = 0
+  while (true) {
+    selected = await choose(text('updates'), [
+      `${text('autoUpdate')}  ·  ${text(enabled ? 'on' : 'off')}`, text('updateNow'), text('back'),
+    ], selected)
+    if (selected === 2) return
+    if (selected === 1) {
+      // Hand off to the native launcher after restoring the console.
+      process.exitCode = 42
+      throw new Exit()
+    }
+    await mkdir(dirname(file), { recursive: true })
+    await writeFile(file, enabled ? 'off\n' : 'on\n')
+    enabled = !enabled
   }
 }
 

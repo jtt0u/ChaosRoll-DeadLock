@@ -492,7 +492,7 @@ async function play() {
   ChaosRollServer.exe --mode lan --bind 192.168.1.5 --wait-clients 2  ${modeLabel('lan')}
   ChaosRollServer.exe --mode host                  ${modeLabel('host')}
 
-  --setup                 ${text('setupHelp')}
+  ${process.env.DLCR_PORTABLE === '1' ? '--update                ' + text('updateNow') + '\n  ' : ''}--setup                 ${text('setupHelp')}
   --steamapps PATH        ${text('steamLibrary')}
   --server-root PATH      ${text('preparedServerDirectory')}
   --port PORT             ${text('udpPort')} (27079)
