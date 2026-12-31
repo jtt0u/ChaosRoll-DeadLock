@@ -2,6 +2,7 @@
 
 globalThis.ChaosRollMatchStats = (function () {
     var heroLabels = new Map();
+    var ammoWidths = new Map();
     var replacedLabels = new Map();
     var rollBadges = new Map();
     var tooltipLabels = new Map();
@@ -156,6 +157,36 @@ globalThis.ChaosRollMatchStats = (function () {
             });
     }
 
+    function sizeAmmoLabels(current, capacities, maximum) {
+        var active = new Map();
+        if (maximum > 0) {
+            // Reserve room for the full magazine, including bonus rounds. The native
+            // current_clip_ammo binding still updates on every shot.
+            var digits = String(maximum).length;
+            current.forEach(function (label) {
+                digits = Math.max(digits, label.text.replace(/\D/g, "").length);
+            });
+            if (digits > 3) {
+                // Grow both sides of the centered row equally so the slash stays put.
+                var extra = (digits - 3) * 16;
+                function widen(label, base) {
+                    var width = (base + extra) + "px";
+                    var original = ammoWidths.has(label) ? ammoWidths.get(label) : label.style.width || null;
+                    active.set(label, original);
+                    if (label.style.width !== width) label.style.width = width;
+                }
+                current.forEach(function (label) { widen(label, 32); });
+                capacities.forEach(function (label) {
+                    if (label.id !== "ChaosRollAmmoMaximum") widen(label, 50);
+                });
+            }
+        }
+        ammoWidths.forEach(function (width, label) {
+            if (!active.has(label) && label.IsValid()) label.style.width = width;
+        });
+        ammoWidths = active;
+    }
+
     function renderHeroStats(hud, stats, ammo) {
         var labels = new Map();
         var replacements = new Set();
@@ -201,19 +232,18 @@ globalThis.ChaosRollMatchStats = (function () {
                 else if (damage) renderRollBadge(badges, bullet, deltas.BaseBulletDamage, false);
             });
         }
-        if (maximum > 0) {
-            var crosshair = hud.FindChildTraverse("crosshair") || hud;
-            crosshair.FindChildrenWithClassTraverse("weapon_ammo_max").forEach(function (stock) {
-                // The crosshair outlives the addon on UI resync. Keep the one native
-                // label and its layout instead of inserting another sibling on each load.
-                if (stock.id === "ChaosRollAmmoMaximum") {
-                    stock.visible = false;
-                    stock.DeleteAsync(0);
-                    return;
-                }
-                patchLabel(labels, stock, " / " + maximum, " / {i:max_clip_ammp}");
-            });
-        }
+        var crosshair = maximum > 0 ? hud.FindChildTraverse("crosshair") || hud : null;
+        var capacities = crosshair ? crosshair.FindChildrenWithClassTraverse("weapon_ammo_max") : [];
+        sizeAmmoLabels(crosshair ? crosshair.FindChildrenWithClassTraverse("weapon_ammo") : [], capacities, maximum);
+        capacities.forEach(function (stock) {
+            // The crosshair outlives the addon on UI resync. Reuse its native label.
+            if (stock.id === "ChaosRollAmmoMaximum") {
+                stock.visible = false;
+                stock.DeleteAsync(0);
+                return;
+            }
+            patchLabel(labels, stock, " / " + maximum, " / {i:max_clip_ammp}");
+        });
         restoreReplacedLabels(replacements);
         restoreRollBadges(badges);
         restoreUnused(heroLabels, labels);
@@ -409,6 +439,7 @@ globalThis.ChaosRollMatchStats = (function () {
 
     function clear() {
         cardStats = heroTooltip = null;
+        sizeAmmoLabels([], [], 0);
         renderHeroTooltip(null);
         restoreReplacedLabels(new Set());
         restoreRollBadges(new Set());
