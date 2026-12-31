@@ -12,7 +12,7 @@ import { LauncherError, launcherStep, withErrorCode } from './launcher-error.ts'
 import { loadLanguage, text } from './launcher-language.ts'
 import { lanAdapterLabel, lanAdapters, serverAddress, type LanAdapter } from './launcher-network.ts'
 import { defaultArchiveOnSteamVolume, setupPlan, steamLibrary } from './launcher-setup.ts'
-import { ask, Back, backToMenu, choose, chooseRules, confirmEndDeadworks, Exit, openTerminal, operation, screen, settings, terminal, type FindClient } from './launcher-ui.ts'
+import { ask, Back, backToMenu, choose, chooseRules, confirmEndDeadworks, Exit, launcherTitle, openTerminal, operation, screen, settings, terminal, type FindClient } from './launcher-ui.ts'
 import { connectionCommand, isConnection, normalizeCode, parseConnectionCommand, relayUrl } from './relay/protocol.ts'
 import { endRunningServer, findRunningServer } from './server-lease.ts'
 
@@ -480,7 +480,7 @@ async function play() {
   await loadLanguage()
   const args = await launcherStep('DLCR001', parse)
   if (args.help) {
-    console.log(`Chaos Roll
+    console.log(`${launcherTitle}
   ChaosRollServer.exe                              ${text('menu')}
   ChaosRollServer.exe --code 0042                  ${modeLabel('join')}
   ChaosRollServer.exe --mode join-lan --code 0042  ${modeLabel('join-lan')}

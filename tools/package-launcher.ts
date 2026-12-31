@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import manifest from '../package.json' with { type: 'json' }
 import { selectGameTarget, sha256 } from './check-game.ts'
 import { bootstrapSha256 } from './client-hud.ts'
 import { relayUrl } from './relay/protocol.ts'
@@ -29,7 +30,7 @@ const zip = join(staging, 'launcher.zip')
 const dotnet = (...args: string[]) => {
   if (args[0] === 'build' || args[0] === 'publish') {
     // Keep local PDB paths and private repository metadata out of distributed assemblies.
-    args.push('-p:DebugType=none', '-p:EnableSourceControlManagerQueries=false',
+    args.push('-p:Version=' + manifest.version, '-p:DebugType=none', '-p:EnableSourceControlManagerQueries=false',
       '-p:IncludeSourceRevisionInInformationalVersion=false')
   }
   execFileSync('dotnet', args, { cwd: root, stdio: 'inherit' })
@@ -97,6 +98,7 @@ try {
     '--artifacts-path', 'build/launcher', '-o', output)
   const exe = join(output, 'ChaosRollServer.exe')
   const help = execFileSync(exe, ['--help'], { encoding: 'utf8', env: { ...process.env, LOCALAPPDATA: staging } })
+  if (help.split(/\r?\n/, 1)[0] !== 'Chaos Roll v' + manifest.version) throw new Error('Launcher version mismatch')
   for (const mode of ['join', 'join-lan', 'host', 'local', 'lan']) {
     if (!help.includes('--mode ' + mode + ' ')) throw new Error('Missing launcher mode: ' + mode)
   }

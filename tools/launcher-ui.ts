@@ -17,6 +17,7 @@ import { steamArchiveParent } from './launcher-setup.ts'
 import { parseConnectionCommand } from './relay/protocol.ts'
 
 export const terminal = !!(stdin.isTTY && stdout.isTTY)
+export const launcherTitle = `Chaos Roll v${release.version}`
 const accent = (text: string) => styleText(['cyan', 'bold'], text)
 const muted = (text: string) => styleText('gray', text)
 const write = (value: string) => stdout.write(value)
@@ -30,7 +31,7 @@ export class Exit extends Error {}
 type MenuOption = string | { label: string; color?: 'red' }
 
 export function screen(title: string) {
-  const name = 'Chaos Roll'
+  const name = launcherTitle
   const credit = 'by Jttou'
   const padding = Math.max(1, Math.min(divider.length, stdout.columns - 2 || divider.length) - name.length - credit.length)
   write(`\x1b[2J\x1b[H\n  ${accent(name)}${' '.repeat(padding)}${styleText(['gray', 'dim'], credit)}\n  ${muted(divider)}\n\n  ${styleText('bold', title)}\n\n`)
@@ -255,7 +256,7 @@ export async function settings(gameVersion: string, steamapps?: string) {
         if (languageOptions[index] !== language) await saveLanguage(languageOptions[index])
       } else if (action === 'details') {
         screen(detailsLabel)
-        console.log(`  Chaos Roll  ${release.version}\n  ${text('deadlockBuild')}  ${gameVersion}\n  Node.js  ${process.version}`)
+        console.log(`  ${text('deadlockBuild')}  ${gameVersion}\n  Node.js  ${process.version}`)
         await backToMenu({ label: text('returnToSettings') })
       } else if (action === 'cleanup') {
         await cleanupSettings(steamapps)
