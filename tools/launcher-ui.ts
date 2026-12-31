@@ -99,8 +99,7 @@ export async function choose(title: string, options: readonly MenuOption[], init
       const styled = color ? softRed(active ? styleText('bold', row) : row) : active ? accent(row) : row
       console.log(marker + styled)
     }
-    const digits = options.length > 1 ? `1–${Math.min(options.length, 9)}` : '1'
-    console.log(muted(`\n    ${digits}    ·    ↑ ↓  Enter`))
+    console.log(muted('\n    ↑ ↓  Enter'))
   }
   draw()
   return readKeys(key => {
@@ -168,17 +167,21 @@ export type FindClient = (signal: AbortSignal) => Promise<string>
 
 function connectionKeys(command: string, findClient?: FindClient, redrawHeader?: () => void, diagnostics?: DiagnosticContext) {
   const gameHint = text('startGameHint')
-  redrawHeader?.()
-  console.log()
-  if (findClient) console.log(gameHint + '\n')
-  console.log(muted(canCopy ? text('showAndCopyCommand')
-    : text('showCommand')))
-  if (redrawHeader)
-    console.log(muted(`  Esc / Ctrl+C  ${text('stopServer')}`))
   const controller = new AbortController()
   const startingHint = accent(text('startingDeadlock'))
   let starting = false
   let revealed = false
+  function refresh(header?: () => void) {
+    redrawHeader = header
+    revealed = false
+    redrawHeader?.()
+    console.log()
+    if (findClient) console.log(gameHint + '\n')
+    console.log(muted(canCopy ? text('showAndCopyCommand') : text('showCommand')))
+    if (redrawHeader) console.log(muted(`  Esc / Ctrl+C  ${text('stopServer')}`))
+    if (starting) console.log('\n' + startingHint)
+  }
+  refresh(redrawHeader)
   function handle(key: Key) {
     if (key.ctrl) return
     const sequence = key.sequence ?? ''
@@ -208,7 +211,7 @@ function connectionKeys(command: string, findClient?: FindClient, redrawHeader?:
       if (redraw && starting) console.log('\n' + startingHint)
     }
   }
-  return { handle, close: () => controller.abort() }
+  return { command, handle, refresh, close: () => controller.abort() }
 }
 
 export async function backToMenu({ command, findClient, label = text('returnToMenu'), diagnostics }: {
@@ -438,6 +441,8 @@ export function operation() {
     signal: controller.signal, pending, clear,
     ready(value: string, findClient: FindClient, redrawHeader: () => void, diagnostics?: DiagnosticContext) {
       if (!terminal) return
+      // Changing the invite must not abort an in-progress client launch.
+      if (connection?.command === value) return connection.refresh(redrawHeader)
       connection?.close()
       connection = connectionKeys(value, findClient, redrawHeader, diagnostics)
     },

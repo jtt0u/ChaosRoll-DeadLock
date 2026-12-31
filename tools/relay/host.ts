@@ -1,8 +1,10 @@
 import { createSocket, type Socket } from 'node:dgram'
+import { setTimeout as delay } from 'node:timers/promises'
 import { WebSocket } from 'ws'
+import { debug, debugError } from '../launcher-debug.ts'
 import { LauncherError, withErrorCode } from '../launcher-error.ts'
 import { codePattern, type Connection, dataBuffer, hostPath, isConnection, MAX_BUFFERED, MAX_CONTROL, MAX_PACKET,
-  MAX_PLAYERS } from './protocol.ts'
+  MAX_PLAYERS, PLAYER_IDLE_MS } from './protocol.ts'
 import { createTunnel, probeInterval, tunnelKeyBytes, tunnelTimeout } from './tunnel.ts'
 
 interface Room extends Connection {
@@ -11,8 +13,37 @@ interface Room extends Connection {
 
 interface PlayerSocket {
   socket: Socket
+  seen: number
   pending: Buffer[]
   connected: boolean
+}
+
+// Initial registration is required for hosting by code. Once published, losing
+// the external room must not stop Deadworks or disconnect the local player.
+export async function maintainRelay(origin: URL, key: string, gamePort: number, password: string,
+  signal: AbortSignal, announce: (state: Room | 'reconnecting' | 'offline') => void) {
+  const register = () => connectRelay(origin, key, gamePort, password, signal)
+  let room = await register()
+  while (!signal.aborted) {
+    announce(room)
+    const reason = await room.closed
+    if (signal.aborted) return
+    debugError('server.relay-disconnected', reason)
+    announce('reconnecting')
+    let replacement: typeof room | undefined
+    for (const wait of [1000, 3000, 10000]) {
+      try {
+        await delay(wait, undefined, { signal })
+        replacement = await register()
+        break
+      } catch (error) {
+        if (signal.aborted) return
+        debugError('server.relay-retry-failed', error)
+      }
+    }
+    if (!replacement) return announce('offline')
+    room = replacement
+  }
 }
 
 export async function connectRelay(origin: URL, key: string, gamePort: number, password: string, signal: AbortSignal) {
@@ -20,29 +51,49 @@ export async function connectRelay(origin: URL, key: string, gamePort: number, p
   const url = new URL(hostPath, origin)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
   const ws = new WebSocket(url, {
-    headers: key ? { Authorization: `Bearer ${key}` } : {},
+    headers: { 'X-DLCR-UDP-Lease': '1', ...(key ? { Authorization: `Bearer ${key}` } : {}) },
     handshakeTimeout: 8000, maxPayload: MAX_CONTROL, perMessageDeflate: false,
   })
   const players = new Map<number, PlayerSocket>()
-  const stop = () => ws.terminate()
-  signal.addEventListener('abort', stop, { once: true })
+  let udpLease = false
+  let ended = false
+  let lastControl = performance.now()
   let detail: Error | undefined
   let room: Room | undefined
   let endpoint: Connection | undefined
   let udp: Socket | undefined
   let tunnel: ReturnType<typeof createTunnel> | undefined
   let probe: NodeJS.Timeout | undefined
-  let lastAck = 0
-  const closed = new Promise<Error>(resolve => {
-    ws.on('error', error => { detail ??= withErrorCode('DLCR203', error) })
-    ws.once('close', (code, reason) => {
-      clearTimeout(deadline)
-      clearInterval(probe)
-      udp?.close()
-      signal.removeEventListener('abort', stop)
-      for (const id of players.keys()) removePlayer(id)
-      resolve(detail ?? new LauncherError('DLCR203', `Relay disconnected (${code}${reason.length ? `: ${reason}` : ''}).`))
-    })
+  let lastAck: number | undefined
+  let finish!: (error: Error) => void
+  const closed = new Promise<Error>(resolve => { finish = resolve })
+  function stop() {
+    if (ended) return
+    ended = true
+    clearTimeout(deadline)
+    clearTimeout(probe)
+    udp?.close()
+    signal.removeEventListener('abort', stop)
+    for (const id of players.keys()) removePlayer(id)
+    if (ws.readyState === WebSocket.OPEN && udpLease) {
+      ws.close(1000)
+      const force = setTimeout(() => ws.terminate(), 1000).unref()
+      ws.once('close', () => clearTimeout(force))
+    } else if (ws.readyState !== WebSocket.CLOSED) ws.terminate()
+    finish(detail ?? new LauncherError('DLCR203', 'Relay stopped.'))
+  }
+  signal.addEventListener('abort', stop, { once: true })
+  ws.on('ping', () => { lastControl = performance.now() })
+  ws.on('error', error => { detail ??= withErrorCode('DLCR203', error) })
+  ws.once('close', (code, reason) => {
+    if (ended) return
+    if (udpLease && code === 1006) {
+      debug('relay.control-lost', { code, port: room?.port })
+      detail = undefined
+      return
+    }
+    detail ??= new LauncherError('DLCR203', `Relay disconnected (${code}${reason.length ? `: ${reason}` : ''}).`)
+    stop()
   })
   const deadline = setTimeout(() => {
     detail = new LauncherError('DLCR203', endpoint ? 'UDP handshake timed out. Check the relay UDP port and firewall.' : 'Timed out waiting for a relay room.')
@@ -68,6 +119,7 @@ export async function connectRelay(origin: URL, key: string, gamePort: number, p
   function forward(id: number, packet: Buffer): void {
     const existing = players.get(id)
     if (existing) {
+      existing.seen = performance.now()
       if (existing.connected) {
         if (existing.socket.getSendQueueSize() < MAX_BUFFERED) existing.socket.send(packet, () => {})
       } else if (existing.pending.length < 8) existing.pending.push(packet)
@@ -75,11 +127,11 @@ export async function connectRelay(origin: URL, key: string, gamePort: number, p
     }
     if (players.size >= MAX_PLAYERS) return
     const socket = createSocket('udp4')
-    const player: PlayerSocket = { socket, pending: [packet], connected: false }
+    const player: PlayerSocket = { socket, pending: [packet], connected: false, seen: performance.now() }
     players.set(id, player)
     socket.on('error', () => removePlayer(id))
     socket.on('message', response => {
-      if (response.length > 0 && response.length <= MAX_PACKET && ws.readyState === WebSocket.OPEN &&
+      if (response.length > 0 && response.length <= MAX_PACKET && !ended &&
           udp && tunnel && udp.getSendQueueSize() < MAX_BUFFERED) udp.send(tunnel.seal(id, response), () => {})
     })
     socket.bind(0, '127.0.0.1', () => {
@@ -101,21 +153,30 @@ export async function connectRelay(origin: URL, key: string, gamePort: number, p
       stop()
     })
     socket.on('message', data => {
-      if (ws.readyState !== WebSocket.OPEN) return
+      if (ended) return
       const message = channel.open(data)
       if (!message) return
       if (message.player) return forward(message.player, message.payload)
-      if (!lastAck) ws.send('ready')
-      lastAck = Date.now()
+      if (lastAck === undefined) ws.send('ready')
+      lastAck = performance.now()
     })
     function ping() {
-      if (ws.readyState !== WebSocket.OPEN) return
-      if (lastAck && Date.now() - lastAck > tunnelTimeout) {
+      if (ended) return
+      const now = performance.now()
+      // Removal notifications may stop arriving while the UDP route stays up.
+      for (const [id, player] of players) {
+        if (now - player.seen > PLAYER_IDLE_MS + 15_000) removePlayer(id)
+      }
+      if (lastAck !== undefined && now - lastAck > tunnelTimeout) {
+        debug('relay.udp-timeout', { gapMs: Math.round(now - lastAck), controlGapMs: Math.round(now - lastControl),
+          port: target.port, udpLease })
         detail = new LauncherError('DLCR203', 'UDP relay stopped responding.')
         return stop()
       }
-      socket.send(channel.seal(0), () => {})
-      probe = setTimeout(ping, lastAck ? probeInterval : 500)
+      socket.send(channel.seal(0), error => {
+        if (error) debug('relay.probe-failed', { error: error.message })
+      })
+      probe = setTimeout(ping, lastAck === undefined ? 500 : probeInterval)
     }
     socket.connect(target.port, target.address, ping)
   }
@@ -123,6 +184,7 @@ export async function connectRelay(origin: URL, key: string, gamePort: number, p
   ws.once('open', () => ws.send(password))
   const ready = new Promise<Room>(resolve => {
     ws.on('message', (data, binary) => {
+      if (ended) return
       const message = dataBuffer(data)
       if (!binary) {
         try {
@@ -133,8 +195,10 @@ export async function connectRelay(origin: URL, key: string, gamePort: number, p
           }
           if (value && typeof value === 'object') {
             if (room && 'remove' in value && typeof value.remove === 'number') return removePlayer(value.remove)
-            if (!room && endpoint && lastAck && 'code' in value && typeof value.code === 'string' && codePattern.test(value.code)) {
+            if (!room && endpoint && lastAck !== undefined && 'code' in value && typeof value.code === 'string' && codePattern.test(value.code)) {
               room = { ...endpoint, code: value.code }
+              lastControl = performance.now()
+              udpLease = 'udpLease' in value && value.udpLease === true
               clearTimeout(deadline)
               return resolve(room)
             }

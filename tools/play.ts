@@ -265,7 +265,11 @@ async function runServer(argv: string[], env: NodeJS.ProcessEnv, op: Operation,
         })
       } else announce()
     } else if (relay && line.startsWith('Code: ')) {
-      announce(line.slice(6))
+      announce(line.slice(6), ready ? text('relayRestored') : undefined)
+    } else if (relay && ready && line === 'Relay: reconnecting') {
+      announce(undefined, '[DLCR203] ' + text('relayReconnecting'))
+    } else if (relay && ready && line === 'Relay: offline') {
+      announce(undefined, '[DLCR203] ' + text('relayOffline'))
     }
   })
   try {

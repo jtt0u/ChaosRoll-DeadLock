@@ -201,12 +201,16 @@ try {
   const printClientAddress = () => console.log(`${args.quiet ? '' : 'Client: '}password ${password}; connect ${address}:${args.port}`)
   async function publishRelay(origin: URL): Promise<void> {
     debug('server.relay-register', { origin: origin.origin })
-    const { connectRelay } = await import('./relay/host.ts')
-    const room = await connectRelay(origin, relayKey, Number(args.port), password, relayStop.signal)
-    if (relayStop.signal.aborted) return
-    debug('server.relay-ready', { port: room.port })
-    console.log(`Code: ${room.code}`)
-    throw await room.closed
+    const { maintainRelay } = await import('./relay/host.ts')
+    await maintainRelay(origin, relayKey, Number(args.port), password, relayStop.signal, state => {
+      if (typeof state === 'string') {
+        debug('server.relay-' + state)
+        console.log('Relay: ' + state)
+      } else {
+        debug('server.relay-ready', { port: state.port })
+        console.log(`Code: ${state.code}`)
+      }
+    })
   }
   process.once('SIGINT', interrupt)
   process.once('SIGHUP', interrupt)
