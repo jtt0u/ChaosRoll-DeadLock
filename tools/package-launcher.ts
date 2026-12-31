@@ -96,7 +96,7 @@ try {
   dotnet('publish', 'tools/ServerLauncher/ServerLauncher.csproj', '-c', 'Release', '-r', 'win-x64', '--self-contained',
     '-p:PublishSingleFile=true', '-p:PublishTrimmed=true', '-p:LauncherPayload=' + zip,
     '--artifacts-path', 'build/launcher', '-o', output)
-  const exe = join(output, 'ChaosRollServer.exe')
+  const exe = join(output, 'ChaosRollLauncher.exe')
   const help = execFileSync(exe, ['--help'], { encoding: 'utf8', env: { ...process.env, LOCALAPPDATA: staging } })
   if (help.split(/\r?\n/, 1)[0] !== 'Chaos Roll v' + manifest.version) throw new Error('Launcher version mismatch')
   for (const mode of ['join', 'join-lan', 'host', 'local', 'lan']) {
@@ -111,8 +111,8 @@ try {
       throw new Error('Stale launcher payload: ' + path)
   }
   execFileSync(join(packaged, 'node.exe'), ['--input-type=module', '-e', "import './tools/relay/host.ts'"], { cwd: packaged })
-  await writeFile(exe + '.sha256', sha256(await readFile(exe)) + '  ChaosRollServer.exe\n')
-  const files = ['ChaosRollServer.exe', 'ChaosRollServer.exe.sha256']
+  await writeFile(exe + '.sha256', sha256(await readFile(exe)) + '  ChaosRollLauncher.exe\n')
+  const files = ['ChaosRollLauncher.exe', 'ChaosRollLauncher.exe.sha256']
   const archive = 'ChaosRoll-Windows-x64.zip'
   execFileSync(join(process.env.SystemRoot!, 'System32/tar.exe'), ['-acf', join(output, archive), '-C', output, ...files])
   for (const name of [...files, archive]) await copyFile(join(output, name), join(release, name))

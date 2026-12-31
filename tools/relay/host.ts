@@ -1,10 +1,11 @@
 import { createSocket, type Socket } from 'node:dgram'
 import { setTimeout as delay } from 'node:timers/promises'
 import { WebSocket } from 'ws'
+import release from '../../package.json' with { type: 'json' }
 import { debug, debugError } from '../launcher-debug.ts'
 import { LauncherError, withErrorCode } from '../launcher-error.ts'
 import { codePattern, type Connection, dataBuffer, hostPath, isConnection, MAX_BUFFERED, MAX_CONTROL, MAX_PACKET,
-  MAX_PLAYERS, PLAYER_IDLE_MS } from './protocol.ts'
+  launcherHeader, MAX_PLAYERS, PLAYER_IDLE_MS } from './protocol.ts'
 import { createTunnel, probeInterval, tunnelKeyBytes, tunnelTimeout } from './tunnel.ts'
 
 interface Room extends Connection {
@@ -51,7 +52,7 @@ export async function connectRelay(origin: URL, key: string, gamePort: number, p
   const url = new URL(hostPath, origin)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
   const ws = new WebSocket(url, {
-    headers: { 'X-DLCR-UDP-Lease': '1', ...(key ? { Authorization: `Bearer ${key}` } : {}) },
+    headers: { [launcherHeader]: release.version, 'X-DLCR-UDP-Lease': '1', ...(key ? { Authorization: `Bearer ${key}` } : {}) },
     handshakeTimeout: 8000, maxPayload: MAX_CONTROL, perMessageDeflate: false,
   })
   const players = new Map<number, PlayerSocket>()

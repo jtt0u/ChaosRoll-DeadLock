@@ -4,6 +4,10 @@ import type { RawData } from 'ws'
 export const MAX_PACKET = 4096
 export const MAX_CONTROL = 1024
 export const hostPath = '/v2/host'
+export const launcherHeader = 'x-dlcr-launcher-version'
+export function isLauncherVersion(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(value)
+}
 export const MAX_BUFFERED = 128 * 1024
 export const MAX_PLAYERS = 24
 export const PLAYER_IDLE_MS = 60_000

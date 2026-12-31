@@ -4,16 +4,17 @@ import { isAbsolute, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { parseArgs, promisify, styleText } from 'node:util'
+import release from '../package.json' with { type: 'json' }
 import { selectGameTarget, sha256 } from './check-game.ts'
 import { prepareHudClient } from './client-hud.ts'
-import { advertiseLanMatch, connectToLanMatch, discoverLanMatches, isLanHostAddress, lanDiscoveryPort, listLanMatches, type LanMatch } from './lan-discovery.ts'
+import { advertiseLanMatch, connectToLanMatch, discoverLanMatches, isLanHostAddress, lanDiscoveryPort, listLanMatches, type LanMatch, type LanOffer } from './lan-discovery.ts'
 import { debug, debugEnabled, debugError, debugLogPath, loadLauncherDebug } from './launcher-debug.ts'
 import { LauncherError, launcherStep, withErrorCode } from './launcher-error.ts'
 import { loadLanguage, text } from './launcher-language.ts'
 import { lanAdapterLabel, lanAdapters, serverAddress, type LanAdapter } from './launcher-network.ts'
 import { defaultArchiveOnSteamVolume, setupPlan, steamLibrary } from './launcher-setup.ts'
 import { ask, Back, backToMenu, choose, chooseRules, confirmEndDeadworks, Exit, launcherTitle, openTerminal, operation, screen, settings, terminal, type FindClient } from './launcher-ui.ts'
-import { connectionCommand, isConnection, normalizeCode, parseConnectionCommand, relayUrl } from './relay/protocol.ts'
+import { connectionCommand, isConnection, isLauncherVersion, launcherHeader, normalizeCode, parseConnectionCommand, relayUrl } from './relay/protocol.ts'
 import { endRunningServer, findRunningServer } from './server-lease.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -78,12 +79,18 @@ function matchCode(code: string) {
   catch { throw new LauncherError('DLCR201', text('matchCodeInvalid')) }
 }
 
+function requireSameLauncher(hostVersion: unknown) {
+  if (hostVersion === release.version) return
+  throw new LauncherError('DLCR208', isLauncherVersion(hostVersion)
+    ? text('launcherMismatch', release.version, hostVersion) : text('launcherUnknown', release.version))
+}
+
 async function joinRoom(relay: URL, code: string, op: Operation) {
   const normalized = matchCode(code)
   op.pending(text('findingMatch'))
   debug('relay.lookup', { origin: relay.origin })
   const response = await fetch(new URL('/v1/join', relay), {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', [launcherHeader]: release.version },
     body: JSON.stringify({ code: normalized }), redirect: 'error',
     signal: AbortSignal.any([op.signal, AbortSignal.timeout(8000)]),
   }).catch(error => {
@@ -92,9 +99,14 @@ async function joinRoom(relay: URL, code: string, op: Operation) {
   debug('relay.response', { status: response.status })
   if (response.status === 404) throw new LauncherError('DLCR202', text('relayMatchMissing'))
   if (response.status === 429) throw new LauncherError('DLCR206', text('tooManyAttempts'))
+  if (response.status === 409) {
+    const conflict = await launcherStep('DLCR205', () => response.json())
+    if (conflict?.error === 'DLCR208') requireSameLauncher(conflict.launcherVersion)
+  }
   if (!response.ok) throw new LauncherError('DLCR203', text('relayError') + ` (HTTP ${response.status}).`)
   const info: unknown = await launcherStep('DLCR205', () => response.json())
   if (!isConnection(info)) throw new LauncherError('DLCR205', text('relayInvalidResponse'))
+  requireSameLauncher('launcherVersion' in info ? info.launcherVersion : undefined)
   op.clear()
   return connectionCommand(info)
 }
@@ -116,7 +128,9 @@ async function joinLan(args: Args) {
     } finally { op.close() }
   }
 
-  function connected(match: LanMatch) {
+  function connected(match: LanOffer) {
+    requireSameLauncher(match.launcherVersion)
+    if (!isConnection(match)) throw new LauncherError('DLCR207', missing)
     if (match.version !== args['game-version']) {
       throw new LauncherError('DLCR110', text('hostVersion', match.version))
     }
@@ -133,7 +147,7 @@ async function joinLan(args: Args) {
       signal => discoverLanMatches(code, adapters, signal, { address }))
   }
 
-  async function selectByCode(matches: LanMatch[]) {
+  async function selectByCode(matches: LanOffer[]) {
     if (matches.length <= 1) return matches[0]
     if (!terminal) throw new LauncherError('DLCR207', 'Several LAN matches share this code.')
     const index = await choose(text('chooseHostAddress'),
@@ -163,6 +177,7 @@ async function joinLan(args: Args) {
       if (selected === matches.length + 1) throw new Back()
       const lobby = matches[selected]
       if (lobby) {
+        requireSameLauncher(lobby.launcherVersion)
         screen(modeLabel('join-lan'))
         const match = await search(text('requestingMatch'),
           signal => connectToLanMatch(lobby.address, adapters, signal, { gamePort: lobby.port }))
@@ -485,12 +500,12 @@ async function play() {
   const args = await launcherStep('DLCR001', parse)
   if (args.help) {
     console.log(`${launcherTitle}
-  ChaosRollServer.exe                              ${text('menu')}
-  ChaosRollServer.exe --code 0042                  ${modeLabel('join')}
-  ChaosRollServer.exe --mode join-lan --code 0042  ${modeLabel('join-lan')}
-  ChaosRollServer.exe --mode local                 ${modeLabel('local')}
-  ChaosRollServer.exe --mode lan --bind 192.168.1.5 --wait-clients 2  ${modeLabel('lan')}
-  ChaosRollServer.exe --mode host                  ${modeLabel('host')}
+  ChaosRollLauncher.exe                              ${text('menu')}
+  ChaosRollLauncher.exe --code 0042                  ${modeLabel('join')}
+  ChaosRollLauncher.exe --mode join-lan --code 0042  ${modeLabel('join-lan')}
+  ChaosRollLauncher.exe --mode local                 ${modeLabel('local')}
+  ChaosRollLauncher.exe --mode lan --bind 192.168.1.5 --wait-clients 2  ${modeLabel('lan')}
+  ChaosRollLauncher.exe --mode host                  ${modeLabel('host')}
 
   ${process.env.DLCR_PORTABLE === '1' ? '--update                ' + text('updateNow') + '\n  ' : ''}--setup                 ${text('setupHelp')}
   --steamapps PATH        ${text('steamLibrary')}

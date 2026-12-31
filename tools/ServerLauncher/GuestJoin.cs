@@ -13,7 +13,7 @@ internal static class GuestJoin
     {
         if (args is ["--help"])
         {
-            Console.WriteLine("ChaosRollServer.exe [--code CODE]");
+            Console.WriteLine("ChaosRollLauncher.exe [--code CODE]");
             return 0;
         }
 
@@ -22,7 +22,7 @@ internal static class GuestJoin
             [] => ReadCode(),
             ["--code", var argument] => argument,
             ["--mode", "join", "--code", var argument] => argument,
-            _ => throw new LauncherFailure("DLCR001", "Usage: ChaosRollServer.exe [--code CODE]"),
+            _ => throw new LauncherFailure("DLCR001", "Usage: ChaosRollLauncher.exe [--code CODE]"),
         };
         var code = input.Trim();
         if (!Regex.IsMatch(code, CodePattern))
@@ -34,16 +34,27 @@ internal static class GuestJoin
             Timeout = TimeSpan.FromSeconds(8),
             MaxResponseContentBufferSize = 4096,
         };
+        client.DefaultRequestHeaders.Add("X-DLCR-Launcher-Version", LauncherUpdate.VersionTag[1..]);
         using var body = new StringContent("{\"code\":\"" + code + "\"}", Encoding.UTF8, "application/json");
         using var response = await client.PostAsync(new Uri(relay, "/v1/join"), body);
         if (response.StatusCode == HttpStatusCode.NotFound) throw new LauncherFailure("DLCR202", "Match not found.");
         if (response.StatusCode == HttpStatusCode.TooManyRequests)
             throw new LauncherFailure("DLCR206", "Too many code attempts. Try again in a minute.");
-        if (!response.IsSuccessStatusCode)
+        if (!response.IsSuccessStatusCode && response.StatusCode != HttpStatusCode.Conflict)
             throw new LauncherFailure("DLCR203", $"Relay error (HTTP {(int)response.StatusCode}).");
 
         using var payload = JsonDocument.Parse(await response.Content.ReadAsStreamAsync());
         var fields = payload.RootElement;
+        if (fields.ValueKind == JsonValueKind.Object)
+        {
+            var host = fields.TryGetProperty("launcherVersion", out var version) && version.ValueKind == JsonValueKind.String
+                ? version.GetString() : null;
+            if (host != LauncherUpdate.VersionTag[1..] || response.StatusCode == HttpStatusCode.Conflict)
+            {
+                var label = host != null && Regex.IsMatch(host, @"\A[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z") ? "v" + host : "unknown";
+                throw new LauncherFailure("DLCR208", $"Your launcher is {LauncherUpdate.VersionTag}, host version is {label}. Update both launchers to the same version.");
+            }
+        }
         if (fields.ValueKind != JsonValueKind.Object ||
             !fields.TryGetProperty("address", out var addressField) || addressField.ValueKind != JsonValueKind.String ||
             !IPAddress.TryParse(addressField.GetString(), out var address) || address.AddressFamily != AddressFamily.InterNetwork ||

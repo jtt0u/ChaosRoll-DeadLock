@@ -1,7 +1,7 @@
 type LauncherErrorCode =
   'DLCR001' | 'DLCR100' | 'DLCR101' | 'DLCR110' | 'DLCR111' | 'DLCR120' | 'DLCR121' | 'DLCR122' | 'DLCR123' |
   'DLCR124' | 'DLCR200' | 'DLCR201' | 'DLCR202' | 'DLCR203' | 'DLCR204' | 'DLCR205' | 'DLCR206' | 'DLCR207' |
-  'DLCR210' | 'DLCR211' | 'DLCR212' | 'DLCR213' | 'DLCR999'
+  'DLCR208' | 'DLCR210' | 'DLCR211' | 'DLCR212' | 'DLCR213' | 'DLCR999'
 
 export class LauncherError extends Error {
   constructor(code: LauncherErrorCode, message: string, options?: ErrorOptions) {

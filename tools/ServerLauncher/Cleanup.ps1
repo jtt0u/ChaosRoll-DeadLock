@@ -18,7 +18,7 @@ function Remove-OwnedEntry([string]$Path) {
 
 $plan = $env:DLCR_CLEANUP_PLAN | ConvertFrom-Json
 try {
-    $running = @(Get-Process -Name node,deadlock,deadworks,ChaosRollServer -ErrorAction SilentlyContinue | ForEach-Object Path)
+    $running = @(Get-Process -Name node,deadlock,deadworks,ChaosRollLauncher,ChaosRollServer -ErrorAction SilentlyContinue | ForEach-Object Path)
     $errors = @()
     foreach ($target in $plan.targets) {
         try {

@@ -9,7 +9,7 @@ internal static class LauncherUpdate
     internal enum Result { Current, Installed, Failed }
     internal sealed record Asset(string Tag, string Url, long? Size, string Digest);
     const string Repo = "jtt0u/deadlock-chaos-roll-releases";
-    const string Name = "ChaosRollServer.exe";
+    const string Name = "ChaosRollLauncher.exe";
     const string Api = "https://api.github.com/repos/" + Repo + "/releases/latest";
     const string Releases = "https://github.com/" + Repo + "/releases/";
     const long MaxSize = 256 * 1024 * 1024;

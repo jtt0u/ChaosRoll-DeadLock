@@ -184,6 +184,22 @@
       "de": "LAN-Code eingeben",
       "zh-CN": "输入局域网代码"
     },
+    "launcherMismatch": {
+      "en": "Launcher versions differ. You have v{value}, the host has v{detail}. Update both launchers to the same version.",
+      "ru": "Версии лаунчера не совпадают. У вас v{value}, у хоста v{detail}. Обновите оба лаунчера до одной версии.",
+      "es": "Las versiones del lanzador no coinciden. Tienes v{value} y el anfitrión v{detail}. Actualizad ambos a la misma versión.",
+      "pt-BR": "Versões diferentes do launcher. Você usa v{value} e o anfitrião usa v{detail}. Atualizem para a mesma versão.",
+      "de": "Unterschiedliche Launcher-Versionen. Du hast v{value}, der Host hat v{detail}. Aktualisiert beide Launcher auf dieselbe Version.",
+      "zh-CN": "启动器版本不一致。你的版本为 v{value}，房主为 v{detail}。请双方更新至相同版本。"
+    },
+    "launcherUnknown": {
+      "en": "Host launcher version unavailable. You have v{value}. Ask the host to update the launcher and recreate the match.",
+      "ru": "Версия лаунчера хоста неизвестна. У вас v{value}. Попросите хоста обновить лаунчер и создать матч заново.",
+      "es": "Se desconoce la versión del anfitrión. Tienes v{value}. Pídele que actualice el lanzador y vuelva a crear la partida.",
+      "pt-BR": "Versão do anfitrião desconhecida. Você usa v{value}. Peça ao anfitrião para atualizar o launcher e recriar a partida.",
+      "de": "Launcher-Version des Hosts unbekannt. Du hast v{value}. Bitte den Host, den Launcher zu aktualisieren und die Partie neu zu erstellen.",
+      "zh-CN": "无法获取房主启动器版本。你的版本为 v{value}。请让房主更新启动器并重新创建对局。"
+    },
     "hostVersion": {
       "en": "The host is running Deadlock {value}.",
       "ru": "Хост запустил Deadlock {value}.",

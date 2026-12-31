@@ -7,7 +7,7 @@ on:
         required: true
         type: string
       sha256:
-        description: Expected SHA-256 of ChaosRollServer.exe
+        description: Expected SHA-256 of ChaosRollLauncher.exe
         required: true
         type: string
 
@@ -35,18 +35,18 @@ jobs:
           }
           $base = "repos/$env:GITHUB_REPOSITORY/releases"
           $release = gh api "$base/$env:RELEASE_ID" | ConvertFrom-Json
-          if (!$release.draft -or $release.assets.Count -ne 1 -or $release.assets[0].name -cne 'ChaosRollServer.exe') {
-            throw 'Expected a draft with just ChaosRollServer.exe'
+          if (!$release.draft -or $release.assets.Count -ne 1 -or $release.assets[0].name -cne 'ChaosRollLauncher.exe') {
+            throw 'Expected a draft with just ChaosRollLauncher.exe'
           }
           $asset = $release.assets[0]
-          gh api "$base/assets/$($asset.id)" -H 'Accept: application/octet-stream' > ChaosRollServer.exe
-          if ($LASTEXITCODE -ne 0 -or (Get-FileHash ChaosRollServer.exe).Hash -ne $env:EXPECTED_SHA256) {
+          gh api "$base/assets/$($asset.id)" -H 'Accept: application/octet-stream' > ChaosRollLauncher.exe
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash ChaosRollLauncher.exe).Hash -ne $env:EXPECTED_SHA256) {
             throw 'Executable checksum mismatch'
           }
       - name: Run the launcher and check all five modes
         shell: pwsh
         run: |
-          $helpText = .\ChaosRollServer.exe --help | Out-String
+          $helpText = .\ChaosRollLauncher.exe --help | Out-String
           if ($LASTEXITCODE -ne 0) { throw 'Launcher failed' }
           foreach ($mode in 'join', 'join-lan', 'host', 'local', 'lan') {
             if (!$helpText.Contains("--mode $mode ")) { throw "Missing mode $mode" }
@@ -67,5 +67,5 @@ jobs:
           path="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
           gh api "$path" | jq -e --arg digest "sha256:${EXPECTED_SHA256,,}" '
             .draft and (.assets | length == 1) and
-            .assets[0].name == "ChaosRollServer.exe" and .assets[0].digest == $digest'
+            .assets[0].name == "ChaosRollLauncher.exe" and .assets[0].digest == $digest'
           gh api --method PATCH "$path" -F draft=false --jq .html_url

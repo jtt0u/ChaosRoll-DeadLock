@@ -3,9 +3,10 @@ import { createSocket, type Socket } from 'node:dgram'
 import { once } from 'node:events'
 import { isIPv4 } from 'node:net'
 import { hostname } from 'node:os'
+import release from '../package.json' with { type: 'json' }
 import { debugError } from './launcher-debug.ts'
 import type { LanAdapter } from './launcher-network.ts'
-import { codePattern, isConnection, type Connection } from './relay/protocol.ts'
+import { codePattern, isConnection, isLauncherVersion, type Connection } from './relay/protocol.ts'
 
 export const lanDiscoveryPort = 27080
 const protocol = 'chaos-roll-lan/1'
@@ -14,7 +15,9 @@ const lookupLimit = 8
 const lookupWindowMs = 15_000
 
 export type LanMatch = Connection & { version: '6913' | '6965' }
-type LanLobby = Omit<LanMatch, 'password'> & { name: string }
+type LanEndpoint = Omit<LanMatch, 'password'> & { launcherVersion?: string }
+type LanLobby = LanEndpoint & { name: string }
+export type LanOffer = LanEndpoint & { password?: string }
 type Request = { type: 'discover' } | { type: 'lookup'; code: string } | { type: 'join'; gamePort?: number }
 type SearchOptions = { address?: string; port?: number; timeout?: number }
 
@@ -120,8 +123,10 @@ export async function advertiseLanMatch(adapter: LanAdapter, match: LanMatch, si
     nonces.set(packet.nonce, request)
     if (packet.type === 'lookup' && packet.code !== code) return
 
-    const response = packet.type === 'discover' ? { type: 'lobby', ...lobby } : { type: 'match', ...match }
-    socket.send(JSON.stringify({ protocol, nonce: packet.nonce, ...response }), remote.port, remote.address, error => {
+    const response = packet.type === 'discover' ? { type: 'lobby', ...lobby }
+      : packet.launcherVersion !== release.version ? { type: 'incompatible', address, port: gamePort, version }
+      : { type: 'match', ...match }
+    socket.send(JSON.stringify({ protocol, nonce: packet.nonce, ...response, launcherVersion: release.version }), remote.port, remote.address, error => {
       if (error && !signal.aborted) debugError('lan.host.offer-failed', error)
     })
   })
@@ -131,12 +136,17 @@ export async function advertiseLanMatch(adapter: LanAdapter, match: LanMatch, si
 function readLobby(packet: Record<string, unknown>, address: string): LanLobby | undefined {
   if (packet.type !== 'lobby' || !isGamePort(packet.port) || typeof packet.name !== 'string' ||
       !lobbyNamePattern.test(packet.name) || (packet.version !== '6913' && packet.version !== '6965')) return
-  return { address, port: packet.port, version: packet.version, name: packet.name }
+  return { address, port: packet.port, version: packet.version, name: packet.name,
+    launcherVersion: isLauncherVersion(packet.launcherVersion) ? packet.launcherVersion : undefined }
 }
 
-function readMatch(packet: Record<string, unknown>): LanMatch | undefined {
-  if (packet.type !== 'match' || (packet.version !== '6913' && packet.version !== '6965') || !isConnection(packet)) return
-  return { address: packet.address, port: packet.port, password: packet.password, version: packet.version }
+function readMatch(packet: Record<string, unknown>): LanOffer | undefined {
+  if ((packet.type !== 'match' && packet.type !== 'incompatible') || !isGamePort(packet.port) ||
+      typeof packet.address !== 'string' || (packet.version !== '6913' && packet.version !== '6965')) return
+  const endpoint: LanEndpoint = { address: packet.address, port: packet.port, version: packet.version,
+    launcherVersion: isLauncherVersion(packet.launcherVersion) ? packet.launcherVersion : undefined }
+  if (endpoint.launcherVersion !== release.version) return endpoint
+  if (packet.type === 'match' && isConnection(packet)) return { ...endpoint, password: packet.password }
 }
 
 export function listLanMatches(adapters: LanAdapter[], signal: AbortSignal, options?: SearchOptions) {
@@ -164,7 +174,7 @@ async function searchLan<T extends Omit<LanMatch, 'password'>>(request: Request,
   if (!routes.length) return []
 
   const nonce = randomBytes(8).toString('hex')
-  const query = JSON.stringify({ protocol, nonce, ...request, ...(request.type === 'join' ? { address } : {}) })
+  const query = JSON.stringify({ protocol, nonce, launcherVersion: release.version, ...request, ...(request.type === 'join' ? { address } : {}) })
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(timeout)])
   const sockets: { socket: Socket; destinations: string[] }[] = []
   const matches = new Map<string, T>()
