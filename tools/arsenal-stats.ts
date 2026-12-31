@@ -1,6 +1,6 @@
 import { MIN_FACTOR, MAX_FACTOR, logUniform, seedKey, unit } from '../src/core/random.ts'
 import { compareId } from '../src/core/schema.ts'
-import { definitions, readAbilityRoster } from './ability-catalog.ts'
+import { definitions, readAbilityRoster, type RosterVersion } from './ability-catalog.ts'
 import { readPinnedVData, sha256, type GameTarget } from './check-game.ts'
 import { readTierPrices } from './item-stats.ts'
 import { RollRejectedError } from './stage1-roll.ts'
@@ -29,7 +29,7 @@ export type WeaponRoll = {
   ranges?: { name: typeof rangeFields[number]; base: number; value: number }[]
 }
 
-export async function loadArsenalRoller(target: GameTarget) {
+export async function loadArsenalRoller(target: GameTarget, rosterVersion: RosterVersion = 2) {
   const [heroes, abilities, generic] = await Promise.all([
     readPinnedVData(target, 'heroes.vdata'), readPinnedVData(target, 'abilities.vdata'), readPinnedVData(target, 'generic_data.vdata'),
   ])
@@ -40,7 +40,7 @@ export async function loadArsenalRoller(target: GameTarget) {
   const tiers = readTierPrices(generic.bytes.toString('utf8'))
   const weaponBases = new Map<string, { base: number; minimum: number; bulletDamage: number; hero: string;
     ranges: Array<{ name: typeof rangeFields[number]; base: number }> }>()
-  for (const { id } of readAbilityRoster(heroSource, abilitySource).heroes) {
+  for (const { id } of readAbilityRoster(heroSource, abilitySource, rosterVersion).heroes) {
     const weapon = /^\t{3}ESlot_Weapon_Primary = "(\w+)"$/m.exec(heroDefinitions.get(id)!)?.[1]
     const body = weapon && abilityDefinitions.get(weapon)
     const primary = body && /^\t{3}primary = *\n\t{3}\{\n([\s\S]*?)^\t{3}\}/m.exec(body)?.[1]

@@ -13,13 +13,18 @@ export function definitions(source: string) {
   return entries
 }
 
-export function readAbilityRoster(heroSource: string, abilitySource: string) {
+// Older sessions and the transfer pool excluded development heroes. In local games
+// the picker also offers Release heroes marked InDevelopment (Artist and Baba).
+export type RosterVersion = 1 | 2
+
+export function readAbilityRoster(heroSource: string, abilitySource: string, rosterVersion: RosterVersion = 1) {
   const heroes: ActiveHero[] = []
   const excluded = new Set<string>()
   const abilities = definitions(abilitySource)
   for (const [id, hero] of definitions(heroSource)) {
     if (!/^\t{2}m_eHeroDevelopmentState = "EHeroDevState_Release"\s*$/m.test(hero) ||
-        !['Disabled', 'InDevelopment', 'NeedsTesting', 'LimitedTesting'].every(
+        (rosterVersion === 1 && !/^\t{2}m_bInDevelopment = false$/m.test(hero)) ||
+        !['Disabled', 'NeedsTesting', 'LimitedTesting'].every(
           flag => new RegExp(`^\\t{2}m_b${flag} = false$`, 'm').test(hero),
         )) continue
 

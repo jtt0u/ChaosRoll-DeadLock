@@ -8,7 +8,8 @@ import { game6913, selectSessionTarget, sha256, type GameTarget } from './check-
 import { preparePriestRoll, preparePriestWeaponRoll, prepareWardenFlaskRoll, RollRejectedError } from './stage1-roll.ts'
 import { defaultAbilityVData, prepareAbilityRoll } from './stage2-roll.ts'
 import { prepareKelvinGrenadeRoll } from './native-ability-stats.ts'
-import { loadGlobalAbilityStatsRoller, teamBalanceVersion, wideRandomVersion, type GlobalAbilityStatsVersion } from './global-ability-stats.ts'
+import { loadGlobalAbilityStatsRoller, matchRosterVersion, teamBalanceVersion, wideRandomVersion, type GlobalAbilityStatsVersion } from './global-ability-stats.ts'
+import type { RosterVersion } from './ability-catalog.ts'
 import { loadTrooperStatsRoller, prepareTrooperStats } from './trooper-stats.ts'
 import { loadNeutralStatsRoller, prepareNeutralStats } from './neutral-stats.ts'
 import { loadItemStatsRoller, prepareItemStats } from './item-stats.ts'
@@ -37,14 +38,15 @@ function isArsenalVersion(version: unknown): version is ArsenalVersion {
   return version === 1 || version === 2 || version === 3 || version === 4 || version === 5 || version === 6
 }
 
-export async function loadMatchStatsRoller(target = game6913, globalStatsVersion: Exclude<GlobalAbilityStatsVersion, 1 | 2> = wideRandomVersion) {
+export async function loadMatchStatsRoller(target = game6913, globalStatsVersion: Exclude<GlobalAbilityStatsVersion, 1 | 2> = wideRandomVersion,
+  rosterVersion = matchRosterVersion(globalStatsVersion)) {
   const wide = globalStatsVersion === wideRandomVersion
   const [rollAbilities, rollTroopers, rollNeutral, rollItem, rollObjectives] = await Promise.all([
-    loadGlobalAbilityStatsRoller(globalStatsVersion, target), loadTrooperStatsRoller(3, target, wide), loadNeutralStatsRoller(target, wide),
+    loadGlobalAbilityStatsRoller(globalStatsVersion, target, rosterVersion), loadTrooperStatsRoller(3, target, wide), loadNeutralStatsRoller(target, wide),
     loadItemStatsRoller(target, wide), loadObjectiveStatsRoller(3, target, wide),
   ])
   const arsenalVersion = teamArsenal(globalStatsVersion)
-  const equipment = arsenalVersion ? await loadArsenalRoller(target) : undefined
+  const equipment = arsenalVersion ? await loadArsenalRoller(target, rosterVersion) : undefined
   return (seed: string) => {
     const globalStats = rollAbilities(seed)
     const arsenal = equipment?.(seed, arsenalVersion)
@@ -57,7 +59,7 @@ export async function loadMatchStatsRoller(target = game6913, globalStatsVersion
 export async function createSession(profile: string, seed?: string, matchId: string = randomUUID(),
   options: { vdata?: string; candidate?: string; target?: GameTarget; globalStatsVersion?: GlobalAbilityStatsVersion;
     trooperStatsVersion?: 1 | 2 | 3; objectiveStatsVersion?: 1 | 2 | 3; includeArsenal?: boolean;
-    arsenalVersion?: ArsenalVersion } = {}) {
+    arsenalVersion?: ArsenalVersion; rosterVersion?: RosterVersion } = {}) {
   const target = options.target ?? game6913
   if (target.gameVersion !== '6913' && profile !== 'match-stats')
     throw new Error('Experimental Deadlock 6965 requires the match-stats profile.')
@@ -101,10 +103,11 @@ export async function createSession(profile: string, seed?: string, matchId: str
         !balanced && (options.arsenalVersion === 4 || options.arsenalVersion === 6))
       throw new Error('Team stats and arsenal must be used together.')
     if (options.arsenalVersion === 5 && !wide) throw new Error('Arsenal v5 requires Random v9.')
-    const arsenal = !balanced && profile === 'match-stats' && options.includeArsenal !== false ? await loadArsenalRoller(target) : undefined
+    const rosterVersion = options.rosterVersion ?? matchRosterVersion(options.globalStatsVersion)
+    const arsenal = !balanced && profile === 'match-stats' && options.includeArsenal !== false ? await loadArsenalRoller(target, rosterVersion) : undefined
     const roll = profile === 'match-stats'
       ? await loadMatchStatsRoller(target, options.globalStatsVersion === 1 || options.globalStatsVersion === 2
-        ? undefined : options.globalStatsVersion)
+        ? undefined : options.globalStatsVersion, rosterVersion)
       : await loadGlobalAbilityStatsRoller(options.globalStatsVersion).then(rollAbilities =>
         (seed: string) => ({ globalStats: rollAbilities(seed) }))
     let selectedSeed = matchSeed!
@@ -177,7 +180,7 @@ export async function readSession(bytes: Buffer, vdata?: string): ReturnType<typ
     }
     candidate = session.abilities.candidate
   }
-  const globalStats = (session as { globalStats?: { rollVersion?: unknown } }).globalStats
+  const globalStats = (session as { globalStats?: { rollVersion?: unknown; audit?: { rosterVersion?: unknown } } }).globalStats
   const version = globalStats?.rollVersion
   if (version !== undefined && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 &&
       version !== 8 && version !== wideRandomVersion && version !== teamBalanceVersion)
@@ -198,6 +201,7 @@ export async function readSession(bytes: Buffer, vdata?: string): ReturnType<typ
   const expected = await createSession(session.profile, session.seed ?? undefined, session.matchId,
     { candidate, vdata, target, globalStatsVersion, trooperStatsVersion, objectiveStatsVersion,
       includeArsenal: 'arsenal' in session,
+      rosterVersion: globalStats?.audit?.rosterVersion === undefined ? 1 : undefined,
       arsenalVersion: isArsenalVersion(arsenalVersion) ? arsenalVersion : undefined })
   if (!isDeepStrictEqual(session, expected)) throw new Error('Session differs from its pinned profile and seed.')
   return expected

@@ -4,7 +4,7 @@ import { generate } from '../src/core/generation.ts'
 import { compareId, type CompensationRule, type Field } from '../src/core/schema.ts'
 import { abilityEffectEntries, applyAbilityBalance, balanceAbilityFields, findPairedOutputs, viktorCoverage,
   duelAbilityRange, type AbilityBalanceVersion } from './ability-balance.ts'
-import { definitions, readAbilityRoster } from './ability-catalog.ts'
+import { definitions, readAbilityRoster, type RosterVersion } from './ability-catalog.ts'
 import { readCatalog } from './catalog.ts'
 import { game6913, readPinnedVData, sha256 } from './check-game.ts'
 import { createExpandedStatsRoller } from './expanded-match-stats.ts'
@@ -41,8 +41,8 @@ function nativeOffsets(body: string, name: string, wide = false, metres = false)
   return offsets
 }
 
-export function discoverGlobalAbilityFields(heroSource: string, abilitySource: string, wide = false) {
-  const { heroes, excluded: hidden } = readAbilityRoster(heroSource, abilitySource)
+export function discoverGlobalAbilityFields(heroSource: string, abilitySource: string, wide = false, rosterVersion: RosterVersion = wide ? 2 : 1) {
+  const { heroes, excluded: hidden } = readAbilityRoster(heroSource, abilitySource, rosterVersion)
   const abilities = definitions(abilitySource)
   const fields: Field[] = []
   const excluded: { id: string; reason: string }[] = []
@@ -136,7 +136,12 @@ function wideCompensation(fields: readonly Field[]): CompensationRule[] {
   })
 }
 
-export async function loadGlobalAbilityStatsRoller(version: GlobalAbilityStatsVersion = 7, target = game6913) {
+export function matchRosterVersion(version: GlobalAbilityStatsVersion = wideRandomVersion): RosterVersion {
+  return version === wideRandomVersion || version === teamBalanceVersion ? 2 : 1
+}
+
+export async function loadGlobalAbilityStatsRoller(version: GlobalAbilityStatsVersion = 7, target = game6913,
+  rosterVersion = matchRosterVersion(version)) {
   const legacy = version === 1
   const wide = version === wideRandomVersion || version === teamBalanceVersion
   const duel = version === 8 || version === teamBalanceVersion
@@ -155,7 +160,7 @@ export async function loadGlobalAbilityStatsRoller(version: GlobalAbilityStatsVe
   }
   const heroSource = heroes.bytes.toString('utf8')
   const abilitySource = abilities.bytes.toString('utf8')
-  const catalog = discoverGlobalAbilityFields(heroSource, abilitySource, wide)
+  const catalog = discoverGlobalAbilityFields(heroSource, abilitySource, wide, rosterVersion)
   const rollExpanded = version >= 3 ? createExpandedStatsRoller(heroSource, abilitySource, duel, wide) : undefined
   const abilityData = version >= 4 ? definitions(abilitySource) : new Map<string, string>()
   if (version === 4 || version === 5) {
@@ -243,6 +248,7 @@ export async function loadGlobalAbilityStatsRoller(version: GlobalAbilityStatsVe
       definitions,
       ...(expanded ? { heroStats: expanded.heroStats, abilityStats: expanded.abilityStats } : {}),
       audit: {
+        ...(rosterVersion === 2 ? { rosterVersion } : {}),
         sourceHashes: { ...sourceHashes }, rules, excluded: [...catalog.excluded.map(entry => ({ ...entry })), ...result.excluded], result,
         specialized,
         ...(expanded ? { expanded: expanded.result } : {}),
