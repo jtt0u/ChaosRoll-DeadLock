@@ -11,8 +11,8 @@ import { powershell, powershellCommand } from './server-process.ts'
 
 const marker = '.chaos-roll-owned'
 const markerValue = 'Chaos Roll launcher\n'
-const serverName = 'ChaosRoll-6965'
-const hudName = /^ChaosRoll-HUD-(?:6913|6965)-[a-f0-9]{12}$/i
+const serverName = /^ChaosRoll-(?:6965|6968)$/i
+const hudName = /^ChaosRoll-HUD-(?:6913|6965|6968)-[a-f0-9]{12}$/i
 const stagingName = /^\.chaos-roll-(?:setup|hud)-[a-z0-9]{6}$/i
 const registryName = 'launcher-archives.txt'
 const serverProof = 'game/bin/win64/deadworks.exe'
@@ -59,12 +59,12 @@ export async function launcherCleanupTargets(currentSteamParent?: string): Promi
   const targets = new Map<string, Target>()
   for (const [candidate, allowLegacy] of candidates) {
     const name = basename(candidate)
-    if (name.toLowerCase() !== serverName.toLowerCase() && !hudName.test(name) && !stagingName.test(name)) continue
+    if (!serverName.test(name) && !hudName.test(name) && !stagingName.test(name)) continue
     const path = await directChild(candidate)
     if (!path) continue
     let proof: string | undefined
     if (await readFile(join(path, marker), 'utf8').catch(() => '') === markerValue) proof = marker
-    else if (allowLegacy && name.toLowerCase() === serverName.toLowerCase()) {
+    else if (allowLegacy && serverName.test(name)) {
       const binary = await readFile(join(path, serverProof)).catch(() => undefined)
       if (binary && sha256(binary) === selectGameTarget('6965').deadworksFileHashes['bin/win64/deadworks.exe']) proof = serverProof
     } else if (allowLegacy && hudName.test(name)) {

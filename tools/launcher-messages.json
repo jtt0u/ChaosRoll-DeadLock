@@ -457,12 +457,12 @@
       "zh-CN": "无法结束所选的 Deadworks 进程。"
     },
     "supportedServerBuild": {
-      "en": "This package supports Deadlock server build 6965.",
-      "ru": "В этой сборке доступен сервер Deadlock 6965.",
-      "es": "Este paquete admite la versión 6965 del servidor de Deadlock.",
-      "pt-BR": "Este pacote é compatível com a versão 6965 do servidor do Deadlock.",
-      "de": "Dieses Paket unterstützt Deadlock-Serverversion 6965.",
-      "zh-CN": "此安装包支持 Deadlock 服务器版本 6965。"
+      "en": "This package supports Deadlock server build {value}.",
+      "ru": "В этой сборке доступен сервер Deadlock {value}.",
+      "es": "Este paquete admite la versión {value} del servidor de Deadlock.",
+      "pt-BR": "Este pacote é compatível com a versão {value} do servidor do Deadlock.",
+      "de": "Dieses Paket unterstützt Deadlock-Serverversion {value}.",
+      "zh-CN": "此安装包支持 Deadlock 服务器版本 {value}。"
     },
     "playerNetwork": {
       "en": "Network for player connections",
@@ -577,12 +577,12 @@
       "zh-CN": "菜单"
     },
     "setupHelp": {
-      "en": "Prepare server build 6965 on first launch",
-      "ru": "Подготовить сервер 6965 при первом запуске",
-      "es": "Preparar el servidor 6965 en el primer inicio",
-      "pt-BR": "Preparar o servidor 6965 na primeira execução",
-      "de": "Serverversion 6965 beim ersten Start vorbereiten",
-      "zh-CN": "首次启动时准备 6965 版服务器"
+      "en": "Prepare server build {value} on first launch",
+      "ru": "Подготовить сервер {value} при первом запуске",
+      "es": "Preparar el servidor {value} en el primer inicio",
+      "pt-BR": "Preparar o servidor {value} na primeira execução",
+      "de": "Serverversion {value} beim ersten Start vorbereiten",
+      "zh-CN": "首次启动时准备 {value} 版服务器"
     },
     "steamLibrary": {
       "en": "Steam library",
@@ -1073,12 +1073,12 @@
       "zh-CN": "从 Microsoft 获取 .NET Runtime 10 x64"
     },
     "checkingGame": {
-      "en": "Checking Deadlock build 6965",
-      "ru": "Проверка Deadlock 6965",
-      "es": "Comprobando la versión 6965 de Deadlock",
-      "pt-BR": "Verificando a versão 6965 do Deadlock",
-      "de": "Deadlock-Version 6965 wird geprüft",
-      "zh-CN": "正在检查 Deadlock 6965 版本"
+      "en": "Checking Deadlock build {value}",
+      "ru": "Проверка Deadlock {value}",
+      "es": "Comprobando la versión {value} de Deadlock",
+      "pt-BR": "Verificando a versão {value} do Deadlock",
+      "de": "Deadlock-Version {value} wird geprüft",
+      "zh-CN": "正在检查 Deadlock {value} 版本"
     },
     "downloadingRuntime": {
       "en": "Downloading .NET Runtime 10",

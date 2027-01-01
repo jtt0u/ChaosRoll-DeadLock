@@ -5,7 +5,7 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { parseArgs, promisify, styleText } from 'node:util'
 import release from '../package.json' with { type: 'json' }
-import { selectGameTarget, sha256 } from './check-game.ts'
+import { launcherGameVersion, selectGameTarget, sha256 } from './check-game.ts'
 import { prepareHudClient } from './client-hud.ts'
 import { advertiseLanMatch, connectToLanMatch, discoverLanMatches, isLanHostAddress, lanDiscoveryPort, listLanMatches, type LanMatch, type LanOffer } from './lan-discovery.ts'
 import { debug, debugEnabled, debugError, debugLogPath, loadLauncherDebug } from './launcher-debug.ts'
@@ -48,7 +48,7 @@ function modeLabel(mode: Mode) {
 function parse() {
   return parseArgs({ options: {
     help: { type: 'boolean' }, mode: { type: 'string' }, code: { type: 'string' }, 'relay-url': { type: 'string' },
-    'server-root': { type: 'string' }, 'game-version': { type: 'string', default: '6965' }, match: { type: 'string' },
+    'server-root': { type: 'string' }, 'game-version': { type: 'string', default: launcherGameVersion }, match: { type: 'string' },
     'wait-clients': { type: 'string' }, steamapps: { type: 'string' }, port: { type: 'string' }, bind: { type: 'string' },
     'archived-build': { type: 'boolean' }, setup: { type: 'boolean' },
   } }).values
@@ -58,7 +58,7 @@ type Args = ReturnType<typeof parse>
 function defaultServerRoot(version: string) {
   if (version === '6913') return join(root, '.modlock', 'deadworks-check', 'objectives-6913')
   const local = process.env.LOCALAPPDATA
-  if (version === '6965' && local) return join(local, 'ChaosRoll-6965')
+  if ((version === '6965' || version === launcherGameVersion) && local) return join(local, 'ChaosRoll-' + version)
 }
 
 async function relayOrigin(args: Args) {
@@ -327,8 +327,9 @@ async function host(args: Args, mode: Mode, relay?: URL) {
   if (process.platform !== 'win32') throw new LauncherError('DLCR001', 'Hosting requires Windows.')
   const version = args['game-version']
   const portable = process.env.DLCR_PORTABLE === '1'
-  if (portable && version !== '6965') throw new LauncherError('DLCR110', text('supportedServerBuild'))
-  if (version !== '6913' && version !== '6965') throw new LauncherError('DLCR110', 'Supported game versions: 6913 and 6965.')
+  if (portable && version !== launcherGameVersion && !(version === '6965' && args['archived-build']))
+    throw new LauncherError('DLCR110', text('supportedServerBuild', launcherGameVersion))
+  if (version !== '6913' && version !== '6965' && version !== launcherGameVersion) throw new LauncherError('DLCR110', 'Supported game versions: 6913, 6965 and 6968.')
   const local = process.env.LOCALAPPDATA
   const defaultServer = defaultServerRoot(version)
   const requestedServer = args['server-root'] ?? process.env.DLCR_SERVER_ROOT
@@ -356,10 +357,12 @@ async function host(args: Args, mode: Mode, relay?: URL) {
   const rules = args.match ? undefined : terminal ? await chooseRules(defaultRules) : defaultRules
   if (terminal && rules) screen(modeLabel(mode))
   const library = args.steamapps ? resolve(args.steamapps) : await steamLibrary()
-  const serverRoot = version === '6965' && !requestedServer && (portable || args.setup)
+  const target = selectGameTarget(version)
+  const setup = version !== '6913' && (portable || args.setup)
+  const serverRoot = setup && !requestedServer
     ? await launcherStep('DLCR110', () => defaultArchiveOnSteamVolume(initialServer, library)) : initialServer
-  const plan = version === '6965' && local && (portable || args.setup)
-    ? await setupPlan(resolve(serverRoot), join(local, 'ChaosRoll'), !requestedServer || serverRoot === defaultServer) : undefined
+  const plan = setup && local
+    ? await setupPlan(resolve(serverRoot), join(local, 'ChaosRoll'), !requestedServer || serverRoot === defaultServer, target) : undefined
   debug('host.configuration', { mode, version, library, serverRoot, address, wait, rules, port: args.port ?? '27079' })
   if (plan?.steps.length && !args.setup) {
     const steps = plan.steps.join('\n  • ')
@@ -378,6 +381,7 @@ async function host(args: Args, mode: Mode, relay?: URL) {
     if (terminal) showPlayers()
     const env = plan?.env ?? process.env
     await launcherStep('DLCR110', () => plan?.install(library, op.signal, op.pending))
+    const archivedBuild = args['archived-build']
     let match = args.match
     if (!match) {
       op.pending(text('preparingMatch'))
@@ -404,12 +408,12 @@ async function host(args: Args, mode: Mode, relay?: URL) {
       ...(prediction ? ['--session-sha256', sha256(prediction.session)] : []),
       '--wait-clients', wait, '--steamapps', library,
       ...(args.port ? ['--port', args.port] : []),
-      ...(args['archived-build'] ? ['--archived-build'] : []),
+      ...(archivedBuild ? ['--archived-build'] : []),
       ...(relay ? ['--relay-url', relay.href] : []),
     ]
     const controls: ServerControls = { relay: !!relay, lan: adapters?.find(adapter => adapter.address === address),
-      version, drawHeader, findClient: signal => prepareHudClient(selectGameTarget(version),
-        { archive: serverRoot, steamapps: library, archivedBuild: args['archived-build'], prediction }, signal) }
+      version, drawHeader, findClient: signal => prepareHudClient(target,
+        { archive: serverRoot, steamapps: library, archivedBuild, prediction }, signal) }
     try {
       await runServer(serverArgs, env, op, controls)
     } catch (error) {
@@ -507,7 +511,7 @@ async function play() {
   ChaosRollLauncher.exe --mode lan --bind 192.168.1.5 --wait-clients 2  ${modeLabel('lan')}
   ChaosRollLauncher.exe --mode host                  ${modeLabel('host')}
 
-  ${process.env.DLCR_PORTABLE === '1' ? '--update                ' + text('updateNow') + '\n  ' : ''}--setup                 ${text('setupHelp')}
+  ${process.env.DLCR_PORTABLE === '1' ? '--update                ' + text('updateNow') + '\n  ' : ''}--setup                 ${text('setupHelp', launcherGameVersion)}
   --steamapps PATH        ${text('steamLibrary')}
   --server-root PATH      ${text('preparedServerDirectory')}
   --port PORT             ${text('udpPort')} (27079)

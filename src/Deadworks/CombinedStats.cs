@@ -6,6 +6,9 @@ public sealed partial class ChaosRollPlugin
 {
     private readonly HashSet<string> _verifiedCombinedStats = new(StringComparer.Ordinal);
 
+    private Heroes _probeAttacker = Heroes.Warden;
+    private Heroes _probeDefender = Heroes.Priest;
+
     private void StartCombinedStats(MatchSession session)
     {
         var summonProbe = Environment.GetEnvironmentVariable("CHAOS_ROLL_SUMMON_PROBE") == "1";
@@ -29,6 +32,16 @@ public sealed partial class ChaosRollPlugin
         }
         if (!directItemStats) InitializeItemStats(itemStats);
         if (!IsNpcStatsProbe) return;
+
+        // Random can roll less HP than a single guardian shot. Use durable
+        // bots for the damage probes without changing any rolled values.
+        if (session.GlobalStats?.RollVersion == 9)
+        {
+            var targets = _expandedHeroes.OrderByDescending(row =>
+                row.Value.Starting.Single(field => field.Name == "EMaxHealth").Value).Take(2).ToArray();
+            _probeAttacker = targets[0].Key;
+            _probeDefender = targets[1].Key;
+        }
 
         ObserveTrooperWaves(session.Troopers!);
         ObserveNeutralCamp(session.Neutral!);

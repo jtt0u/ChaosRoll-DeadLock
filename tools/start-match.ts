@@ -119,7 +119,7 @@ try {
       (!waitForObjectives && !(privateMatch && /^(?:[1-9]|1[0-2])$/.test(matchClients))))) {
     throw new LauncherError('DLCR001', '--wait-clients accepts 1–12 for interactive match-stats or 1–2 for interactive objectives.')
   }
-  const pluginOutput = target.gameVersion === '6913' ? 'Release/net10.0' : '6965/net10.0'
+  const pluginOutput = target.gameVersion === '6913' ? 'Release/net10.0' : target.gameVersion + '/net10.0'
   const plugin = fileURLToPath(new URL(`../src/Deadworks/bin/${pluginOutput}/ChaosRoll.dll`, import.meta.url))
   const plugins = join(managed, 'plugins')
   releaseLock = await launcherStep('DLCR101', () => acquireServerLease(bin))

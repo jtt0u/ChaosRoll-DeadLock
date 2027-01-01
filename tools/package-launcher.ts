@@ -4,7 +4,7 @@ import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from '
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import manifest from '../package.json' with { type: 'json' }
-import { selectGameTarget, sha256 } from './check-game.ts'
+import { launcherGameVersion, selectGameTarget, sha256 } from './check-game.ts'
 import { bootstrapSha256 } from './client-hud.ts'
 import { relayUrl } from './relay/protocol.ts'
 
@@ -14,9 +14,9 @@ if (process.platform !== 'win32' || process.arch !== 'x64' || !process.version.s
 const root = fileURLToPath(new URL('../', import.meta.url))
 const outputDirectory = process.env.DLCR_PACKAGE_OUTPUT
 const release = outputDirectory ? resolve(outputDirectory) : join(root, 'build', 'release')
-const server = process.env.DLCR_SERVER_ROOT ?? join(process.env.LOCALAPPDATA!, 'ChaosRoll-6965')
+const server = process.env.DLCR_SERVER_ROOT ?? join(process.env.LOCALAPPDATA!, 'ChaosRoll-' + launcherGameVersion)
 const managed = resolve(server, 'game/bin/win64/managed')
-const target = selectGameTarget('6965')
+const target = selectGameTarget(launcherGameVersion)
 for (const [file, hash] of Object.entries(target.deadworksFileHashes)) {
   if (sha256(await readFile(join(server, 'game', file))) !== hash) throw new Error('Unexpected Deadworks binary: ' + file)
 }
@@ -77,21 +77,26 @@ try {
     await copyFile(join(dirname(process.env.DOTNET_HOST_PATH ?? join(process.env.ProgramFiles!, 'dotnet/dotnet.exe')), name),
       join(app, 'dotnet-' + name))
   }
-  const vdata = process.env.DLCR_VDATA_DIR ?? join(root, 'data/base-6965')
+  const vdata = process.env.DLCR_VDATA_DIR ?? join(root, 'data/base-' + launcherGameVersion)
   if (existsSync(vdata)) {
     for (const rules of [[], ['--team-balance']]) {
-      const match = execFileSync(join(app, 'node.exe'), ['tools/prepare-match.ts', '--profile', 'match-stats', ...rules, '--game-version', '6965',
+      const match = execFileSync(join(app, 'node.exe'), ['tools/prepare-match.ts', '--profile', 'match-stats', ...rules, '--game-version', launcherGameVersion,
         '--server-root', resolve(server), '--quiet'], { cwd: app, encoding: 'utf8', env: { ...process.env, DLCR_VDATA_DIR: resolve(vdata) } }).trim()
       dotnet(join(assets, 'compiler/ClientVData.dll'), join(server, 'game/citadel/pak01_dir.vpk'),
         join(match, 'session.json'), join(staging, rules.length ? 'balance-test.vpk' : 'prediction-test.vpk'))
     }
     await rm(join(app, 'data'), { recursive: true })
   }
-  const plugin = 'src/Deadworks/bin/6965/net10.0/ChaosRoll.dll'
-  dotnet('build', 'src/Deadworks/ChaosRoll.csproj', '-c', 'Release', '-p:DeadworksManagedDir=' + managed,
-    '-p:ChaosRollGameVersion=6965', '-o', dirname(plugin))
-  await mkdir(dirname(join(app, plugin)), { recursive: true })
-  await copyFile(join(root, plugin), join(app, plugin))
+  const plugins = ['6965', launcherGameVersion].map(version => {
+    const plugin = `src/Deadworks/bin/${version}/net10.0/ChaosRoll.dll`
+    dotnet('build', 'src/Deadworks/ChaosRoll.csproj', '-c', 'Release', '-p:DeadworksManagedDir=' + managed,
+      '-p:ChaosRollGameVersion=' + version, '-o', dirname(plugin))
+    return plugin
+  })
+  for (const plugin of plugins) {
+    await mkdir(dirname(join(app, plugin)), { recursive: true })
+    await copyFile(join(root, plugin), join(app, plugin))
+  }
   execFileSync(join(process.env.SystemRoot!, 'System32/tar.exe'), ['-acf', zip, '-C', app, '.'])
   dotnet('publish', 'tools/ServerLauncher/ServerLauncher.csproj', '-c', 'Release', '-r', 'win-x64', '--self-contained',
     '-p:PublishSingleFile=true', '-p:PublishTrimmed=true', '-p:LauncherPayload=' + zip,
@@ -106,7 +111,7 @@ try {
   const extracted = join(staging, 'ChaosRoll', 'launcher')
   const packaged = join(extracted, sha256(await readFile(zip)).slice(0, 20).toUpperCase())
   for (const path of [...tools.map(name => 'tools/' + name + '.ts'), ...config.map(name => 'config/' + name), 'tools/launcher-messages.json',
-    plugin, 'client-hud/build.txt', 'client-hud/compiler/ClientVData.dll', ...resources.map(name => join('client-hud/chaos_roll_ui', name))]) {
+    ...plugins, 'client-hud/build.txt', 'client-hud/compiler/ClientVData.dll', ...resources.map(name => join('client-hud/chaos_roll_ui', name))]) {
     if (!(await readFile(join(packaged, path))).equals(await readFile(join(app, path))))
       throw new Error('Stale launcher payload: ' + path)
   }

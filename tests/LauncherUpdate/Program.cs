@@ -13,6 +13,27 @@ foreach (var useApi in new[] { false, true })
         throw new Exception("A cached response hid the new release");
 }
 
+var dir = Directory.CreateTempSubdirectory("ChaosRoll-tests-");
+try
+{
+    var exe = Path.Combine(dir.FullName, "ChaosRollLauncher.exe");
+    File.WriteAllText(exe, "original");
+    var backup = exe + ".previous";
+    File.WriteAllText(backup, "unrelated");
+    LauncherUpdate.RemovePrevious(exe);
+    if (File.ReadAllText(backup) != "unrelated") throw new Exception("Removed an unrelated file");
+    File.Copy(typeof(LauncherUpdate).Assembly.Location, backup, overwrite: true);
+    using (File.Create(exe + ".update-lock", 1, FileOptions.DeleteOnClose))
+    {
+        LauncherUpdate.RemovePrevious(exe);
+        if (!File.Exists(backup)) throw new Exception("Removed the rollback copy during an update");
+    }
+    LauncherUpdate.RemovePrevious(exe);
+    if (File.Exists(backup) || File.ReadAllText(exe) != "original")
+        throw new Exception("Previous launcher cleanup failed");
+}
+finally { dir.Delete(true); }
+
 sealed class CachedReleases(bool useApi) : HttpMessageHandler
 {
     public string Latest = "v1.0.5";

@@ -9,7 +9,12 @@ namespace ChaosRoll;
 
 internal sealed class NativeAbilityReadout
 {
-#if CHAOS_ROLL_6965
+#if CHAOS_ROLL_6968
+    private const string ServerHash = "3B8164AD23D299AFE5AB7CDC76BCF64DAC413B688D7B423720317C8A0EE5180D";
+    private const int CacheCount = 0x3dbf858;
+    private const int ValueGetter = 0x621610;
+    private const int MaximumAmmoVtableOffset = 0xc20;
+#elif CHAOS_ROLL_6965
     private const string ServerHash = "CA17DA04420939B6A752098B6C7EC4CFFDA152D620C510A1BA6CC426D82B6BBD";
     private const int CacheCount = 0x3dbb508;
     private const int ValueGetter = 0x621440;

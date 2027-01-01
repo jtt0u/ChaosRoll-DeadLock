@@ -62,7 +62,7 @@ export async function createSession(profile: string, seed?: string, matchId: str
     arsenalVersion?: ArsenalVersion; rosterVersion?: RosterVersion } = {}) {
   const target = options.target ?? game6913
   if (target.gameVersion !== '6913' && profile !== 'match-stats')
-    throw new Error('Experimental Deadlock 6965 requires the match-stats profile.')
+    throw new Error(`Deadlock ${target.gameVersion} requires the match-stats profile.`)
   const abilityProfile = profile === 'abilities' || profile === 'ability-probe'
   const numericProfile = isNumericProfile(profile)
   if (profile !== 'baseline' && profile !== 'numbers' && profile !== 'swap' && profile !== 'roll' &&

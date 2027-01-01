@@ -14,7 +14,7 @@ const noncePattern = /^[a-f0-9]{16}$/
 const lookupLimit = 8
 const lookupWindowMs = 15_000
 
-export type LanMatch = Connection & { version: '6913' | '6965' }
+export type LanMatch = Connection & { version: '6913' | '6965' | '6968' }
 type LanEndpoint = Omit<LanMatch, 'password'> & { launcherVersion?: string }
 type LanLobby = LanEndpoint & { name: string }
 export type LanOffer = LanEndpoint & { password?: string }
@@ -135,14 +135,14 @@ export async function advertiseLanMatch(adapter: LanAdapter, match: LanMatch, si
 
 function readLobby(packet: Record<string, unknown>, address: string): LanLobby | undefined {
   if (packet.type !== 'lobby' || !isGamePort(packet.port) || typeof packet.name !== 'string' ||
-      !lobbyNamePattern.test(packet.name) || (packet.version !== '6913' && packet.version !== '6965')) return
+      !lobbyNamePattern.test(packet.name) || (packet.version !== '6913' && packet.version !== '6965' && packet.version !== '6968')) return
   return { address, port: packet.port, version: packet.version, name: packet.name,
     launcherVersion: isLauncherVersion(packet.launcherVersion) ? packet.launcherVersion : undefined }
 }
 
 function readMatch(packet: Record<string, unknown>): LanOffer | undefined {
   if ((packet.type !== 'match' && packet.type !== 'incompatible') || !isGamePort(packet.port) ||
-      typeof packet.address !== 'string' || (packet.version !== '6913' && packet.version !== '6965')) return
+      typeof packet.address !== 'string' || (packet.version !== '6913' && packet.version !== '6965' && packet.version !== '6968')) return
   const endpoint: LanEndpoint = { address: packet.address, port: packet.port, version: packet.version,
     launcherVersion: isLauncherVersion(packet.launcherVersion) ? packet.launcherVersion : undefined }
   if (endpoint.launcherVersion !== release.version) return endpoint

@@ -6,14 +6,13 @@ import { basename, delimiter, dirname, isAbsolute, join, resolve } from 'node:pa
 import { homedir } from 'node:os'
 import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
-import { checkGame, checkGameFiles, installedGame, selectGameTarget, sha256, type GameTarget } from './check-game.ts'
+import { checkGame, checkGameFiles, installedGame, launcherGameVersion, selectGameTarget, sha256, type GameTarget } from './check-game.ts'
 import { markLauncherDirectory, rememberLauncherArchive } from './launcher-cleanup.ts'
 import { debug } from './launcher-debug.ts'
 import { LauncherError } from './launcher-error.ts'
 import { text } from './launcher-language.ts'
 
 const exec = promisify(execFile)
-const target = selectGameTarget('6965')
 const archives = {
   viewer: {
     url: 'https://github.com/ValveResourceFormat/ValveResourceFormat/releases/download/21.2/cli-windows-x64.zip',
@@ -193,9 +192,9 @@ export async function publishDirectory(staged: string, destination: string, sign
   }
 }
 
-export async function setupPlan(server: string, data: string, allowCreate: boolean) {
+export async function setupPlan(server: string, data: string, allowCreate: boolean, target = selectGameTarget(launcherGameVersion)) {
   const runtime = join(data, 'dotnet-10.0.16')
-  const vdata = join(data, 'base-6965')
+  const vdata = join(data, 'base-' + target.gameVersion)
   let installed = await findWindowsRuntime(runtime)
   const needsRuntime = !installed
   debug('setup.runtime', { installed, needsRuntime })
@@ -217,7 +216,7 @@ export async function setupPlan(server: string, data: string, allowCreate: boole
     async install(steamapps: string, signal: AbortSignal, pending: (title: string) => void) {
       if (!steps.length) return
       debug('setup.start', { server, needsServer, needsRuntime, needsVData })
-      pending(text('checkingGame'))
+      pending(text('checkingGame', target.gameVersion))
       const game = needsServer ? await checkGame(steamapps, target) : join(server, 'game')
       await checkGameFiles(game, target)
       await mkdir(data, { recursive: true })

@@ -15,6 +15,49 @@ internal static class LauncherUpdate
     const long MaxSize = 256 * 1024 * 1024;
     internal static readonly string VersionTag = "v" + Assembly.GetExecutingAssembly().GetName().Version!.ToString(3);
 
+    static FileStream LockUpdate(string exe) => new(exe + ".update-lock", FileMode.CreateNew,
+        FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+
+    static bool IsLauncherBackup(string path) =>
+        !File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint) &&
+        FileVersionInfo.GetVersionInfo(path).ProductName == "Chaos Roll";
+
+    internal static void RemovePrevious(string exe, int retries = 0)
+    {
+        var backup = exe + ".previous";
+        while (File.Exists(backup))
+        {
+            try
+            {
+                // Never remove the rollback copy while an update is in progress.
+                using var gate = LockUpdate(exe);
+                if (File.Exists(exe) && IsLauncherBackup(backup)) File.Delete(backup);
+                return;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                if (retries-- <= 0) return;
+                Thread.Sleep(100);
+            }
+        }
+    }
+
+    // Windows keeps the old image mapped until the updater exits, including
+    // the time it spends waiting for the restarted menu to close.
+    internal static void ScheduleCleanup()
+    {
+        var exe = Environment.ProcessPath!;
+        if (!File.Exists(exe + ".previous")) return;
+        try
+        {
+            using var cleanup = Process.Start(new ProcessStartInfo(exe)
+            {
+                UseShellExecute = false, CreateNoWindow = true, ArgumentList = { "--cleanup-previous" }
+            });
+        }
+        catch (System.ComponentModel.Win32Exception) { } // Retry on the next launch.
+    }
+
     internal static bool Enabled()
     {
         var local = Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -94,8 +137,7 @@ internal static class LauncherUpdate
         if (release is null) return Result.Current;
 
         // Only one process may update this copy. Recheck the file in case another instance won.
-        using var gate = new FileStream(exe + ".update-lock", FileMode.CreateNew, FileAccess.Write,
-            FileShare.None, 1, FileOptions.DeleteOnClose);
+        using var gate = LockUpdate(exe);
         if (File.GetAttributes(exe).HasFlag(FileAttributes.ReparsePoint) ||
             FileVersionInfo.GetVersionInfo(exe).ProductVersion != VersionTag[1..])
             throw new IOException("Launcher changed during update");
@@ -166,10 +208,9 @@ internal static class LauncherUpdate
 
     internal static Process? Install(string exe, string staged, Asset asset, bool restart)
     {
-        // Keep the previous executable beside the launcher for manual recovery.
+        // Keep a rollback copy until the replacement passes verification and restart.
         var backup = exe + ".previous";
-        if (File.Exists(backup) && (File.GetAttributes(backup).HasFlag(FileAttributes.ReparsePoint) ||
-            FileVersionInfo.GetVersionInfo(backup).ProductName != "Chaos Roll"))
+        if (File.Exists(backup) && !IsLauncherBackup(backup))
             throw new IOException("Backup path in use");
         // Test the new bundle before touching the running file.
         using (var guard = File.OpenRead(staged))

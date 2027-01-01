@@ -11,9 +11,9 @@ if (args.Length != 3) throw new ArgumentException("Expected pak01_dir.vpk, sessi
 using var session = JsonDocument.Parse(File.ReadAllBytes(args[1]));
 var root = session.RootElement;
 var stats = root.GetProperty("globalStats");
-if (root.GetProperty("gameBuild").GetString() != "27678042" ||
+if (root.GetProperty("gameBuild").GetString() is not ("27678042" or "27800072") ||
     root.GetProperty("profile").GetString() != "match-stats" || stats.GetProperty("rollVersion").GetInt32() is not (9 or 10))
-    throw new InvalidDataException("Expected a Random v9 or Balance v10 session for 6965.");
+    throw new InvalidDataException("Expected a Random v9 or Balance v10 session for 6965 or 6968.");
 using var package = new Package();
 package.Read(args[0]);
 using var overlay = new Package();

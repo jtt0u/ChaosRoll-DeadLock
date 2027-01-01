@@ -102,17 +102,17 @@ public sealed partial class ChaosRollPlugin
 
     private GuardianShot[] _guardianShots = [];
 
-    private void ObserveGuardianAttacks(CCitadelPlayerPawn warden, Action onVerified)
+    private void ObserveGuardianAttacks(CCitadelPlayerPawn attacker, Action onVerified)
     {
-        var priest = FindReadyBot(Heroes.Priest) ?? throw new InvalidOperationException("Guardian attack target did not load.");
-        if (_session?.IsCombinedStats == true) VerifyCombinedHero(priest);
+        var defender = FindReadyBot(_probeDefender) ?? throw new InvalidOperationException("Guardian attack target did not load.");
+        if (_session?.IsCombinedStats == true) VerifyCombinedHero(defender);
         var guardians = GameEntities.OfType<Schema.CNPC_TrooperBoss>().Where(guard => guard.m_iLane == 4)
             .Select(guard => guard.Entity).OfType<CAI_CitadelNPC>().Where(guard => guard.IsAlive && ObjectiveRole(guard) == "guardian").ToArray();
         var amber = guardians.Single(guard => guard.TeamNum == AttackingTeam);
         var sapphire = guardians.Single(guard => guard.TeamNum == DefendingTeam);
-        var wardenOrigin = warden.Position;
-        var priestOrigin = priest.Position;
-        _guardianShots = [new(amber, priest), new(sapphire, warden)];
+        var attackerOrigin = attacker.Position;
+        var defenderOrigin = defender.Position;
+        _guardianShots = [new(amber, defender), new(sapphire, attacker)];
         foreach (var sample in _guardianShots)
         {
             var opposing = sample.Shooter.TeamNum == AttackingTeam ? sapphire : amber;
@@ -134,16 +134,16 @@ public sealed partial class ChaosRollPlugin
             if (hits != 2) Fail($"Guardian primary attack probe captured {hits}/2 opposing targets.");
             else if (_session?.IsCombinedStats == true)
             {
-                warden.Teleport(wardenOrigin, velocity: Vector3.Zero);
-                priest.Teleport(priestOrigin, velocity: Vector3.Zero);
-                warden.Heal(warden.GetMaxHealth());
-                priest.Heal(priest.GetMaxHealth());
-                try { VerifyCombinedRoster(warden, priest, onVerified); }
+                attacker.Teleport(attackerOrigin, velocity: Vector3.Zero);
+                defender.Teleport(defenderOrigin, velocity: Vector3.Zero);
+                attacker.Heal(attacker.GetMaxHealth());
+                defender.Heal(defender.GetMaxHealth());
+                try { VerifyCombinedRoster(attacker, defender, onVerified); }
                 catch (Exception exception) { Fail(exception.Message); }
             }
             else
             {
-                if (priest.Controller is { } owner) Server.Kick(owner.Slot);
+                if (defender.Controller is { } owner) Server.Kick(owner.Slot);
                 onVerified();
             }
             return step.Done();

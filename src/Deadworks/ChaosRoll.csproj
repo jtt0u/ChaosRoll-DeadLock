@@ -6,6 +6,7 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <DefineConstants Condition="'$(ChaosRollGameVersion)' == '6965'">$(DefineConstants);CHAOS_ROLL_6965</DefineConstants>
+    <DefineConstants Condition="'$(ChaosRollGameVersion)' == '6968'">$(DefineConstants);CHAOS_ROLL_6968</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../config/ability-balance.json" LogicalName="ChaosRoll.AbilityBalance" />
@@ -14,7 +15,7 @@
     <Reference Include="DeadworksManaged.Game" HintPath="$(DeadworksManagedDir)/DeadworksManaged.Game.dll" Private="false" />
   </ItemGroup>
   <Target Name="CheckDeadworksSdk" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="'$(ChaosRollGameVersion)' != '' And '$(ChaosRollGameVersion)' != '6913' And '$(ChaosRollGameVersion)' != '6965'" Text="ChaosRollGameVersion must be 6913 or 6965." />
+    <Error Condition="'$(ChaosRollGameVersion)' != '' And '$(ChaosRollGameVersion)' != '6913' And '$(ChaosRollGameVersion)' != '6965' And '$(ChaosRollGameVersion)' != '6968'" Text="ChaosRollGameVersion must be 6913, 6965 or 6968." />
     <Error Condition="!Exists('$(DeadworksManagedDir)/DeadworksManaged.Api.dll') Or !Exists('$(DeadworksManagedDir)/DeadworksManaged.Game.dll')" Text="Set DeadworksManagedDir to the managed directory from the pinned Deadworks release." />
   </Target>
 </Project>

@@ -8,9 +8,9 @@ public sealed partial class ChaosRollPlugin
 {
     private bool _combinedRosterVerified;
 
-    private void VerifyCombinedRoster(CCitadelPlayerPawn warden, CCitadelPlayerPawn priest, Action onVerified)
+    private void VerifyCombinedRoster(CCitadelPlayerPawn attacker, CCitadelPlayerPawn defender, Action onVerified)
     {
-        var heroes = _globalRoster.Keys.Where(hero => hero != warden.HeroID && hero != priest.HeroID).Take(10).ToArray();
+        var heroes = _globalRoster.Keys.Where(hero => hero != attacker.HeroID && hero != defender.HeroID).Take(10).ToArray();
         if (heroes.Length != 10) throw new InvalidOperationException("The combined roster requires ten additional heroes.");
         var index = 0;
         float? deadline = null;

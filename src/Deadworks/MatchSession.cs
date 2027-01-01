@@ -60,7 +60,10 @@ internal sealed record MatchSession(int SchemaVersion, string MatchId, string Ga
 {
     public bool IsCombinedStats => Profile == "match-stats";
 
-#if CHAOS_ROLL_6965
+#if CHAOS_ROLL_6968
+    private const string TargetBuild = "27800072";
+    private const string TargetDeadworks = "0.6.10";
+#elif CHAOS_ROLL_6965
     private const string TargetBuild = "27678042";
     private const string TargetDeadworks = "0.6.10";
 #else
@@ -83,9 +86,9 @@ internal sealed record MatchSession(int SchemaVersion, string MatchId, string Ga
         if (session is null || session.SchemaVersion != 1 || !Guid.TryParseExact(session.MatchId, "D", out _) ||
             session.GameBuild != TargetBuild || session.DeadworksVersion != TargetDeadworks)
             throw new InvalidDataException("Unsupported match session or version.");
-#if CHAOS_ROLL_6965
+#if CHAOS_ROLL_6965 || CHAOS_ROLL_6968
         if (!session.IsCombinedStats)
-            throw new InvalidDataException("Experimental Deadlock 6965 requires the match-stats profile.");
+            throw new InvalidDataException("This Deadlock build requires the match-stats profile.");
 #endif
 
         var hasSeed = session.Seed is { Length: 32 } seed && seed.All(Uri.IsHexDigit);

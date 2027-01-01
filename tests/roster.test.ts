@@ -4,7 +4,7 @@ import test from 'node:test'
 import { selectGameTarget, vdataInput } from '../tools/check-game.ts'
 import { createSession, readSession } from '../tools/deadworks-session.ts'
 
-const target = selectGameTarget('6965')
+const target = selectGameTarget('6968')
 const skip = !existsSync(vdataInput(target, 'dump/scripts/heroes.vdata'))
 const seed = (suffix: string) => suffix.padStart(32, '0')
 

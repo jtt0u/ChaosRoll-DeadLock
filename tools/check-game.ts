@@ -16,7 +16,7 @@ type VDataFile = 'heroes.vdata' | 'abilities.vdata' | 'npc_units.vdata' | 'gener
 
 export interface GameTarget {
   gameBuild: string
-  gameVersion: '6913' | '6965'
+  gameVersion: '6913' | '6965' | '6968'
   sourceRevision: string
   pakDirectoryHash: string
   gameServerDllHash: string
@@ -63,22 +63,36 @@ const game6965: GameTarget = {
   },
 }
 
+// 6968 changed the game binaries and VPK index, but all four VData exports
+// are byte-identical to 6965 and use the same Deadworks release.
+export const launcherGameVersion = '6968'
+const game6968: GameTarget = {
+  ...game6965,
+  gameBuild: '27800072',
+  gameVersion: launcherGameVersion,
+  sourceRevision: '11374821',
+  pakDirectoryHash: '89bc9986170be53e3ca902ef825fe8f02fb2f1c4bffb9aff6a858ee290d65d73',
+  gameServerDllHash: '3b8164ad23d299afe5ab7cdc76bcf64dac413b688d7b423720317c8a0ee5180d',
+}
+
 export function selectGameTarget(version: string): GameTarget {
   if (version === '6913') return game6913
   if (version === '6965') return game6965
+  if (version === '6968') return game6968
   throw new Error('Unsupported game version: ' + version)
 }
 
 export function selectSessionTarget(build: unknown): GameTarget {
   if (build === game6913.gameBuild) return game6913
   if (build === game6965.gameBuild) return game6965
+  if (build === game6968.gameBuild) return game6968
   throw new Error('Unsupported Deadlock session build.')
 }
 
 export function vdataInput(target: GameTarget, path: string): URL {
   const directory = process.env.DLCR_VDATA_DIR
   if (directory) return pathToFileURL(resolve(directory, path))
-  const folder = target.gameVersion === '6913' ? 'base' : 'base-6965'
+  const folder = target.gameVersion === '6913' ? 'base' : 'base-' + target.gameVersion
   return new URL(`../data/${folder}/${path}`, import.meta.url)
 }
 

@@ -44,13 +44,13 @@ public sealed partial class ChaosRollPlugin
 
     private void StartObjectiveProbe()
     {
-        if (!GameRules.IsValid || Bots.Add(Heroes.Warden, AttackingTeam, Vector3.Zero) is null)
+        if (!GameRules.IsValid || Bots.Add(_probeAttacker, AttackingTeam, Vector3.Zero) is null)
         {
             Fail("Objective probe requires game rules and a test bot.");
             return;
         }
         if (_session?.ObjectiveStats?.Guardian is not null &&
-            Bots.Add(Heroes.Priest, DefendingTeam, Vector3.Zero, assignLane: false) is null)
+            Bots.Add(_probeDefender, DefendingTeam, Vector3.Zero, assignLane: false) is null)
         {
             Fail("Guardian attack probe requires a second test bot.");
             return;
@@ -77,8 +77,8 @@ public sealed partial class ChaosRollPlugin
 
     private void RunObjectiveProbe()
     {
-        var warden = FindReadyBot(Heroes.Warden);
-        if (warden is null)
+        var attacker = FindReadyBot(_probeAttacker);
+        if (attacker is null)
         {
             Fail("Objective probe bot did not load.");
             return;
@@ -87,20 +87,20 @@ public sealed partial class ChaosRollPlugin
         {
             try
             {
-                if (_session.IsCombinedStats) VerifyCombinedHero(warden);
+                if (_session.IsCombinedStats) VerifyCombinedHero(attacker);
                 else VerifyObjectiveHealth(stats);
                 if (stats.Guardian is not null)
                 {
-                    ObserveGuardianAttacks(warden, () => RunObjectiveSiege(warden));
+                    ObserveGuardianAttacks(attacker, () => RunObjectiveSiege(attacker));
                     return;
                 }
             }
             catch (Exception exception) { Fail(exception.Message); return; }
         }
-        RunObjectiveSiege(warden);
+        RunObjectiveSiege(attacker);
     }
 
-    private void RunObjectiveSiege(CCitadelPlayerPawn warden)
+    private void RunObjectiveSiege(CCitadelPlayerPawn attacker)
     {
         foreach (var building in Entities.ByDesignerName(EntityNames.destroyable_building))
             Log($"objective-building id={building.EntityIndex} team={building.TeamNum} name={building.Name} model={building.ModelName} health={building.Health}");
@@ -116,7 +116,7 @@ public sealed partial class ChaosRollPlugin
         }
 
         var initialHealth = patron.Health;
-        StrikeWithProbeWeapon(warden, patron);
+        StrikeWithProbeWeapon(attacker, patron);
         Log($"objective-protection patron-before={initialHealth} patron-after={patron.Health}");
         if (patron.Health != initialHealth)
         {
@@ -134,7 +134,7 @@ public sealed partial class ChaosRollPlugin
         Timer.Sequence(step =>
         {
             if (_objectiveProbeComplete) return step.Done();
-            if (!warden.IsValid || !warden.IsAlive || GlobalVars.CurTime - start > 65)
+            if (!attacker.IsValid || !attacker.IsAlive || GlobalVars.CurTime - start > 65)
             {
                 Fail("Objective probe exceeded its match window or lost the attacking bot.");
                 return step.Done();
@@ -163,7 +163,7 @@ public sealed partial class ChaosRollPlugin
                 var before = next.Health;
                 var name = next.Name;
                 var role = ObjectiveRole(next);
-                StrikeWithProbeWeapon(warden, next);
+                StrikeWithProbeWeapon(attacker, next);
                 var after = next.IsValid ? next.Health : 0;
                 if (attempts == 0 || before != after) Log($"objective-damage role={role} name={name} hp-before={before} hp-after={after}");
                 if (before == after && ++attempts == 16 && next.EntityHandle != patron.EntityHandle)
@@ -181,12 +181,12 @@ public sealed partial class ChaosRollPlugin
             ? !entity.AsSchema<Schema.CCitadel_Destroyable_Building>().m_bDestroyed
             : entity.IsAlive && entity.Health > 0);
 
-    private static void StrikeWithProbeWeapon(CCitadelPlayerPawn warden, CBaseEntity target)
+    private static void StrikeWithProbeWeapon(CCitadelPlayerPawn attacker, CBaseEntity target)
     {
-        warden.Teleport(target.Position + new Vector3(100, 0, 40), velocity: Vector3.Zero);
-        warden.Heal(warden.GetMaxHealth());
-        var weapon = warden.AbilityComponent.GetAbilityBySlot(EAbilitySlot.WeaponPrimary);
-        using var damage = new CTakeDamageInfo(10_000, attacker: warden, inflictor: warden, ability: weapon, damageType: 2);
+        attacker.Teleport(target.Position + new Vector3(100, 0, 40), velocity: Vector3.Zero);
+        attacker.Heal(attacker.GetMaxHealth());
+        var weapon = attacker.AbilityComponent.GetAbilityBySlot(EAbilitySlot.WeaponPrimary);
+        using var damage = new CTakeDamageInfo(10_000, attacker: attacker, inflictor: attacker, ability: weapon, damageType: 2);
         damage.CitadelDamageType = ECitadelDamageType.Bullet;
         target.ApplyDamage(damage);
     }

@@ -9,8 +9,15 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+if (args is ["--cleanup-previous"])
+{
+    LauncherUpdate.RemovePrevious(Environment.ProcessPath!, retries: 50);
+    return 0;
+}
+
 Console.OutputEncoding = new UTF8Encoding(false);
 var interactive = !Console.IsInputRedirected && !Console.IsOutputRedirected;
+var cleanupOnExit = false;
 var pause = interactive && (args.Length == 0 || (OperatingSystem.IsWindows() && GetConsoleProcessList(new uint[2], 2) == 1));
 var debugSession = $"launcher-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Environment.ProcessId}.log";
 using var catalogStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("launcher-messages.json")!;
@@ -29,11 +36,14 @@ try
         var manual = args is ["--update"];
         var justUpdated = Environment.GetEnvironmentVariable("DLCR_UPDATED_TO") == LauncherUpdate.VersionTag;
         Environment.SetEnvironmentVariable("DLCR_UPDATED_TO", null);
+        if (justUpdated) cleanupOnExit = true;
+        else LauncherUpdate.RemovePrevious(Environment.ProcessPath!);
         if (manual || (interactive && args.Length == 0 && !justUpdated && LauncherUpdate.Enabled()))
         {
             var result = await CheckForUpdatesAsync(manual, !manual, Text, debugSession);
             if (manual || result == LauncherUpdate.Result.Installed)
             {
+                cleanupOnExit = manual && result == LauncherUpdate.Result.Installed;
                 pause = false;
                 return result == LauncherUpdate.Result.Failed ? 1 : 0;
             }
@@ -90,6 +100,7 @@ finally
         Console.Write("\n" + Text("nativeExitPrompt"));
         while (Console.ReadKey(true).Key != ConsoleKey.Enter) { }
     }
+    if (cleanupOnExit) LauncherUpdate.ScheduleCleanup();
 }
 
 [DllImport("kernel32.dll")]

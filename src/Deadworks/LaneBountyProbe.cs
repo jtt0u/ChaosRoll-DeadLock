@@ -27,8 +27,8 @@ public sealed partial class ChaosRollPlugin
 
     private void StartLaneBountyProbe(NpcIntegerRoll bounty)
     {
-        ProbeLaneBounty(bounty, Heroes.Warden, 2, first =>
-            ProbeLaneBounty(bounty, Heroes.Priest, 3, second =>
+        ProbeLaneBounty(bounty, _probeAttacker, 2, first =>
+            ProbeLaneBounty(bounty, _probeDefender, 3, second =>
             {
                 if (first.Kill != second.Kill || first.Orb != second.Orb)
                     throw new InvalidOperationException($"Lane bounty was asymmetric: team 2 {first.Kill}+{first.Orb}, team 3 {second.Kill}+{second.Orb}.");
